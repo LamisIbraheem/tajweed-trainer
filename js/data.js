@@ -106,7 +106,7 @@ window.TAJWEED = {
                  ar: "إظهار النون الساكنة أو التنوين من غير غنة زائدة إذا جاء بعدهما حرف من حروف الحلق." },
       letters: "ء ه ع ح غ خ",
       how: { en: "Say the noon cleanly from its own place of articulation, then move straight on to the throat letter. Don't hold it or nasalise it.",
-             ar: "تُنطق النون من مخرجها نطقًا واضحًا ثم يُنتقل مباشرة إلى الحرف الحلقي دون إطالة غنة." },
+             ar: "تُنطق النون من مخرجها نطقًا واضحًا ثم يُنتقل مباشرة إلى الحرف الحلقي دون غنة." },
       examples: ["مَ{نْ آ}مَنَ", "مِ{نْ هَ}ادٍ", "أَ{نْعَ}مْتَ", "عَلِي{مٌ حَ}كِيمٌ", "مِ{نْ غِ}لٍّ", "مِ{نْ خَ}وْفٍ", "يَ{نْهَ}وْنَ"] },
 
     { id: "idgham_g", cat: "noon", name: { en: "Idgham with Ghunnah", ar: "الإدغام بغنة" },
