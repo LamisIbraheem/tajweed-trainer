@@ -345,8 +345,8 @@ window.TAJWEED = {
       confusable: ["madd_tabii", "madd_leen"] },
 
     { id: "madd_lazim", cat: "madd", name: { en: "Madd Lazim (necessary)", ar: "المد اللازم" },
-      summary: { en: "A madd letter followed by a permanent sukun or shaddah, including some letters at the start of surahs. Lengthened 6 harakat.",
-                 ar: "أن يأتي بعد حرف المد سكون أصلي وصلًا ووقفًا، ويُمد ست حركات." },
+      summary: { en: "A madd letter followed by an original sukun (or shaddah) when reading on (wasl), including some letters at the start of surahs. Lengthened 6 harakat.",
+                 ar: "أن يكون بعد حرف المد سكون أصلي وصلًا، ويُمد ست حركات." },
       letters: "ا و ي + ـّ / ـْ",
       how: { en: "Six full counts. This also applies to opening letters such as الٓمٓ (lam and meem are held 6). Two exceptions: the ع of كٓهيعٓصٓ and حمٓ ﴿١﴾ عٓسٓقٓ may be 6 or 4, and the meem of الٓمٓ ﴿١﴾ اللَّهُ (Al Imran), read on without stopping, may be 6 or 2.",
              ar: "يُمد ست حركات، ومنه الحروف المقطعة مثل «الٓمٓ». ويُستثنى: «عين» في أول مريم والشورى يجوز فيها الست والأربع، وميم «الٓمٓ ﴿١﴾ اللَّهُ» أول آل عمران عند الوصل يجوز فيها الست والحركتان." },
