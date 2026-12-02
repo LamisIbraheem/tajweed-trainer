@@ -580,8 +580,8 @@ window.TAJWEED = {
       examples: ["ا{هْ}دِنَا", "نَ{سْ}تَعِينُ", "الْ{حَ}مْدُ"] },
 
     { id: "sifa_jahr", cat: "sifat", group: "hams", name: { en: "Jahr (audibility)", ar: "الجهر" },
-      summary: { en: "The breath is held back when the letter is said, because it presses strongly on its makhraj. All letters except the 10 hams letters. A strong characteristic.",
-                 ar: "انحباس جري النفس عند النطق بالحرف لقوة الاعتماد على مخرجه، وحروفه ما عدا حروف الهمس. وهي صفة قوية." },
+      summary: { en: "The breath is held back when the letter is said, because it presses strongly on its makhraj. All letters except the 10 hams letters, collected in فَحَثَّهُ شَخْصٌ سَكَتَ (ف ح ث ه ش خ ص س ك ت). A strong characteristic.",
+                 ar: "انحباس جري النفس عند النطق بالحرف لقوة الاعتماد على مخرجه، وحروفه ما عدا حروف الهمس العشرة المجموعة في «فَحَثَّهُ شَخْصٌ سَكَتَ»: ف ح ث ه ش خ ص س ك ت. وهي صفة قوية." },
       letters: "ء ب ج د ذ ر ز ض ط ظ ع غ ق ل م ن و ي + ا ـُو ـِي (٢١)", quizLetters: "ء ب ج د ذ ر ز ض ط ظ ع غ ق ل م ن و ي ا ـُو ـِي",
       how: { en: "Don't let breath escape with these letters. Opposite: hams.",
              ar: "لا يجري النفس معها. وضدها الهمس." },
