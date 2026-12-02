@@ -142,7 +142,7 @@ window.TAJWEED = {
       summary: { en: "Before the remaining 15 letters, the noon is hidden: it sits between clear and merged, with ghunnah for 2 harakat.",
                  ar: "النطق بالنون الساكنة أو التنوين بصفة بين الإظهار والإدغام مع بقاء الغنة بمقدار حركتين، عند خمسة عشر حرفًا." },
       letters: "ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك",
-      how: { en: "Don't let the tongue touch the noon's place of articulation. Get ready for the next letter while the ghunnah sounds. Before a heavy letter (ص ض ط ظ ق) the ghunnah is heavy too.",
+      how: { en: "Don't let the tongue touch the noon's place of articulation. Get ready for the next letter while the ghunnah sounds. The ghunnah is made heavy before the ikhfa letters.",
              ar: "لا يلتصق اللسان بمخرج النون، بل يتهيأ لمخرج الحرف التالي مع الغنة، وتُفخَّم الغنة قبل حروف الإخفاء." },
       examples: ["أَ{نتُ}مْ", "مِ{ن ثَ}مَرَةٍ", "أَ{نجَ}يْنَاكُم", "أَ{ندَ}ادًا", "مُ{نذِ}رٌ", "فَأَ{نزَ}لْنَا", "الْإِ{نسَ}انُ", "مَ{ن شَ}اءَ", "يَ{نصُ}رُكُمْ", "مَ{نضُ}ودٍ", "يَ{نطِ}قُ", "يَ{نظُ}رُونَ", "يُ{نفِ}قُونَ", "مِ{ن قَ}بْلِ", "مِ{ن كُ}لِّ"] },
 
