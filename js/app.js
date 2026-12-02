@@ -341,7 +341,8 @@
 
   function viewLessons() {
     setNav("lessons");
-    app.innerHTML = `<h1>${t("allLessons")}</h1><section class="cats">` + categories.map(c => {
+    app.innerHTML = (quiz && quiz.away ? `<a class="backquiz" href="${esc(quiz.returnHash)}">${t("backToQuiz")} <span>(${t("question")} ${quiz.i + 1} ${t("of")} ${quiz.qs.length})</span></a>` : "")
+      + `<h1>${t("allLessons")}</h1><section class="cats">` + categories.map(c => {
       const rs = rules.filter(r => r.cat === c.id);
       const done = rs.filter(r => state.learned[r.id]).length;
       return `<a class="cat card" href="#/lesson/${c.id}" style="--c:${c.color}">
@@ -359,6 +360,7 @@
     const rs = rules.filter(r => r.cat === c.id);
     const idx = categories.indexOf(c), nextCat = categories[idx + 1];
     app.innerHTML = `
+      ${quiz && quiz.away ? `<a class="backquiz" href="${esc(quiz.returnHash)}">${t("backToQuiz")} <span>(${t("question")} ${quiz.i + 1} ${t("of")} ${quiz.qs.length})</span></a>` : ""}
       <a class="back" href="#/lessons">${t("back")}</a>
       <h1 class="cc" style="--c:${c.color}">${esc(L(c.name))}</h1>
       <p class="lead">${esc(L(c.intro))}</p>
@@ -474,6 +476,7 @@
 
   function viewQuizSetup(params) {
     setNav("quiz");
+    quiz = null;   // the setup page starts a new quiz; an unfinished one is dropped (its answers are already saved)
     const quizCats = categories.filter(c => c.quiz !== "none");   // lesson-only groups (e.g. isti'adha) have no quiz
     const pre = params.get("cats") ? params.get("cats").split(",") : quizCats.map(c => c.id);
     const mode = params.get("mode") || "mixed";
@@ -548,29 +551,31 @@
       if (quiz.answers.length) viewResults();
       else { const back = quiz.mode === "review" ? "#/" : "#/quiz"; quiz = null; history.replaceState(null, "", back); route(); }
     };
-    const answer = id => {
-      if (quiz.answered) return; quiz.answered = true;
+    // replay: redraw an answer that was already given (coming back from a lesson): not recorded again, no auto-continue.
+    const answer = (id, replay) => {
+      if (quiz.answered && !replay) return; quiz.answered = true;
       const ok = id === q.rule;
-      record(q.rule, ok);
-      quiz.answers.push({ q, chosen: id, ok });
+      if (!replay) { record(q.rule, ok); quiz.answers.push({ q, chosen: id, ok }); }
       app.querySelectorAll(".opt").forEach(b => {
         b.disabled = true;
         if (b.dataset.id === q.rule) b.classList.add("right");
         else if (b.dataset.id === id) b.classList.add("wrongopt");
       });
-      const autoOn = ok && state.autoNext !== false;
+      const autoOn = ok && !replay && state.autoNext !== false;
       app.querySelector("#fb").innerHTML = `
         <div class="feedback ${ok ? "ok" : "bad"}">
           <b>${ok ? t("correct") : t("wrong") + " " + t("answerWas") + ": " + esc(L(r.name))}</b>
           <p>${esc(L(r.summary))}</p>
           <div class="row"><button class="btn${autoOn ? " auto" : ""}" id="nextq" style="--auto-ms:${AUTO_NEXT_MS}ms"><span>${last ? t("finish") : t("next")}</span></button>
-          <a class="btn ghost" href="#/lesson/${r.cat}#${r.id}" target="_self">${t("openLesson")}</a></div>
+          <a class="btn ghost" id="openlesson" href="#/lesson/${r.cat}#${r.id}" target="_self">${t("openLesson")}</a></div>
           <p class="autohint muted small" id="autohint" aria-live="polite">${autoOn ? t("autoHint") : ""}</p>
           <a class="report" href="${reportUrl(r, q.type === "ex" ? q.ex : q.type === "sound" ? q.letter : q.prefix + " + " + q.letter)}" target="_blank" rel="noopener">⚑ ${t("reportQuestion")}</a>
         </div>`;
       const nb = app.querySelector("#nextq");
       nb.focus({ preventScroll: true });
       nb.onclick = goNext;
+      // Open lesson: keep this quiz so the lesson page can offer "Back to the quiz" (to this same question).
+      app.querySelector("#openlesson").onclick = () => { stopAuto(false); stopClip(); quiz.away = true; quiz.returnHash = quiz.returnHash || location.hash || "#/quiz"; };
       if (autoOn) {
         // A right answer moves on by itself after a few seconds, unless the learner interacts:
         // any tap (except Next), scrolling, playing audio or recording pauses it.
@@ -580,10 +585,14 @@
         window.addEventListener("wheel", () => stopAuto(true), opts);
         window.addEventListener("touchmove", () => stopAuto(true), opts);
         document.addEventListener("visibilitychange", () => stopAuto(true), opts);
+        window.addEventListener("hashchange", () => stopAuto(true), opts);   // never jump ahead while another page is open
         auto = { listeners, timer: setTimeout(() => { if (playing || minePlaying || rec) stopAuto(true); else goNext(); }, AUTO_NEXT_MS) };
       }
     };
     app.querySelectorAll(".opt").forEach(b => b.onclick = () => answer(b.dataset.id));
+    // Coming back from a lesson to a question that was already answered: show that answer again.
+    const prev = quiz.answers[quiz.answers.length - 1];
+    if (quiz.answered && prev && prev.q === q) answer(prev.chosen, true);
     quiz.keyHandler = e => {
       if (e.key === "p" || e.key === "P") { stopAuto(true); const pb = app.querySelector(".qar .play"); if (pb) playClip(pb.dataset.ex, pb); return; }
       // Enter / Space = Next (when Next has focus the browser already does this, so don't do it twice)
@@ -853,7 +862,13 @@
     const [path, qs] = pathPart.split("?");
     const params = new URLSearchParams(qs || "");
     const parts = path.split("/").filter(Boolean);
-    if (quiz && parts[0] !== "quiz" && parts[0] !== "review") quiz = null;
+    // A quiz survives a trip to the lessons ("Open lesson" under an answer) and resumes at the same question;
+    // going anywhere else ends it.
+    if (quiz && quiz.away) {
+      // back at the quiz's own address (our "Back to the quiz" bar, or the browser's / phone's Back button)
+      if ((location.hash || "#/") === quiz.returnHash) { quiz.away = false; viewQuestion(); countPage("#/" + parts.join("/")); return; }
+      if (parts[0] !== "lesson" && parts[0] !== "lessons") quiz = null;
+    } else if (quiz && parts[0] !== "quiz" && parts[0] !== "review") quiz = null;
     if (parts[0] === "lessons") viewLessons();
     else if (parts[0] === "lesson") viewLesson(parts[1], focus);
     else if (parts[0] === "quiz") viewQuizSetup(params);
@@ -954,9 +969,9 @@
 
   document.getElementById("lang").onclick = () => {
     state.lang = state.lang === "en" ? "ar" : "en"; save(); applyLang();
-    if (quiz) viewQuestion(); else route();
+    if (quiz && !quiz.away) viewQuestion(); else route();
   };
-  document.addEventListener("keydown", e => { if (quiz && quiz.keyHandler) quiz.keyHandler(e); });
+  document.addEventListener("keydown", e => { if (quiz && !quiz.away && quiz.keyHandler) quiz.keyHandler(e); });   // not while a lesson is open over the quiz
   window.addEventListener("hashchange", route);
   seedSchedule();
   applyLang(); route();
