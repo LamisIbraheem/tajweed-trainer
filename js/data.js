@@ -190,8 +190,8 @@ window.TAJWEED = {
       summary: { en: "A qalqalah letter with sukun in the middle of a word or phrase gets a light bounce.",
                  ar: "تكون في حرف القلقلة الساكن سكونًا أصليًا في وسط الكلمة أو آخرها وصلًا، وهي أقل مراتبها." },
       letters: "ق ط ب ج د",
-      how: { en: "Let the letter echo briefly without adding a full vowel. The preferred view is that the echo leans slightly toward the vowel before it.",
-             ar: "يُنبر الحرف نبرة خفيفة دون أن يُتبع بحركة كاملة، والأرجح أن صوت القلقلة تابع لحركة ما قبله." },
+      how: { en: "The sound bounces between the two parts of the mouth that make the letter, without a vowel. Qalqalah is closer to a fatha and never follows the vowel before it: take the contact from the sakin letter, and from a fatha only a very slight separation of the two parts, never reaching the length of a vowel.",
+             ar: "يضطرب الصوت بين عضوي النطق دون حركة. والقلقلة أقرب إلى الفتح، ولا تتبع حركة ما قبلها أبدًا؛ ومعنى «أقرب إلى الفتح» أن نأخذ من الساكن التصادم، ومن الحرف المفتوح التباعد الضئيل بين عضوي النطق، ولا يصل ذلك إلى زمن الحركة أبدًا." },
       examples: ["يَ{قْ}طَعُونَ", "يَ{جْ}عَلُونَ", "قَ{بْ}لِ", "يَ{دْ}خُلُونَ", "أَ{طْ}وَارًا"],
       confusable: ["qalqalah_kubra"] },
 
