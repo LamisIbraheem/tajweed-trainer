@@ -604,8 +604,8 @@ window.TAJWEED = {
       examples: ["لَ{مْ}", "أَ{نْ}عَمْتَ", "الْ{عَ}الَمِينَ"] },
 
     { id: "sifa_rakhawah", cat: "sifat", group: "shiddah", name: { en: "Rakhawah (softness)", ar: "الرخاوة" },
-      summary: { en: "The sound flows on, because the letter presses weakly on its makhraj. All letters not in shiddah or tawassut. A weak characteristic.",
-                 ar: "جريان الصوت عند النطق بالحرف لضعف الاعتماد على مخرجه، وحروفها ما عدا حروف الشدة والتوسط. وهي صفة ضعيفة." },
+      summary: { en: "The sound flows on, because the letter presses weakly on its makhraj. All letters except the 8 shiddah letters, collected in أَجِدْ قَطٍ بَكَتْ (ء ج د ق ط ب ك ت), and the 5 tawassut letters, collected in لِنْ عُمَرْ (ل ن ع م ر). A weak characteristic.",
+                 ar: "جريان الصوت عند النطق بالحرف لضعف الاعتماد على مخرجه، وحروفها ما عدا حروف الشدة الثمانية المجموعة في «أَجِدْ قَطٍ بَكَتْ»: ء ج د ق ط ب ك ت، وحروف التوسط الخمسة المجموعة في «لِنْ عُمَرْ»: ل ن ع م ر. وهي صفة ضعيفة." },
       letters: "ث ح خ ذ ز س ش ص ض ظ غ ف ه و ي + ا ـُو ـِي (١٨)", quizLetters: "ث ح خ ذ ز س ش ص ض ظ غ ف ه و ي ا ـُو ـِي",
       how: { en: "The sound can be stretched on these letters, e.g. a sakin س or ش.",
              ar: "يمكن مد الصوت بها، كالسين والشين الساكنتين." },
@@ -620,8 +620,8 @@ window.TAJWEED = {
       examples: ["{قُ}لْ", "ال{صَّ}مَدُ", "{خَ}لَقَ"] },
 
     { id: "sifa_istifal", cat: "sifat", group: "istila", name: { en: "Istifal (lowering)", ar: "الاستفال" },
-      summary: { en: "The tongue drops to the floor of the mouth, so the letter is light. All letters except the 7 isti'la letters. A weak characteristic.",
-                 ar: "انخفاض اللسان عند النطق بالحرف إلى قاع الفم، وحروفه ما عدا حروف الاستعلاء. وهي صفة ضعيفة." },
+      summary: { en: "The tongue drops to the floor of the mouth, so the letter is light. All letters except the 7 isti'la letters, collected in خُصَّ ضَغْطٍ قِظْ (خ ص ض غ ط ق ظ). A weak characteristic.",
+                 ar: "انخفاض اللسان عند النطق بالحرف إلى قاع الفم، وحروفه ما عدا حروف الاستعلاء السبعة المجموعة في «خُصَّ ضَغْطٍ قِظْ»: خ ص ض غ ط ق ظ. وهي صفة ضعيفة." },
       letters: "ء ب ت ث ج ح د ذ ر ز س ش ع ف ك ل م ن ه و ي + ا ـُو ـِي (٢٤)", quizLetters: "ء ب ت ث ج ح د ذ ر ز س ش ع ف ك ل م ن ه و ي ا ـُو ـِي",
       how: { en: "These letters are light, except ر in its heavy cases, the lam of Allah after fatha or damma, and alif after a heavy letter.",
              ar: "حروفه مرققة، إلا الراء في أحوال تفخيمها، ولام لفظ الجلالة بعد فتح أو ضم، والألف بعد حرف مفخم." },
@@ -636,8 +636,8 @@ window.TAJWEED = {
       examples: ["ال{صِّ}رَاطَ", "الْمَغْ{ضُ}وبِ", "ال{ظَّ}الِمِينَ"] },
 
     { id: "sifa_infitah", cat: "sifat", group: "itbaq", name: { en: "Infitah (opening)", ar: "الانفتاح" },
-      summary: { en: "The tongue stays apart from the palate. All letters except the 4 itbaq letters. A weak characteristic.",
-                 ar: "تجافي اللسان عن الحنك الأعلى عند النطق بالحرف، وحروفه ما عدا حروف الإطباق. وهي صفة ضعيفة." },
+      summary: { en: "The tongue stays apart from the palate. All letters except the 4 itbaq letters: ص ض ط ظ. A weak characteristic.",
+                 ar: "تجافي اللسان عن الحنك الأعلى عند النطق بالحرف، وحروفه ما عدا حروف الإطباق الأربعة: ص ض ط ظ. وهي صفة ضعيفة." },
       letters: "كل الحروف عدا ص ض ط ظ (٢٧)", quizLetters: "ء ب ت ث ج ح خ د ذ ر ز س ش ع غ ف ق ك ل م ن ه و ي ا ـُو ـِي",
       how: { en: "Even the isti'la letters خ غ ق are open: the tongue rises but doesn't press flat against the palate.",
              ar: "ومنها حروف الاستعلاء الخاء والغين والقاف، فيرتفع بها اللسان دون إطباق." },
@@ -652,8 +652,8 @@ window.TAJWEED = {
       examples: ["الْ{فَ}لَقِ", "{رَ}بِّ", "{لَ}مْ"] },
 
     { id: "sifa_ismat", cat: "sifat", group: "idhlaq", name: { en: "Ismat (heaviness)", ar: "الإصمات" },
-      summary: { en: "The letter is heavier and slower to say. All letters except the 6 idhlaq letters.",
-                 ar: "ثقل الحرف وعدم سرعة النطق به، وحروفه ما عدا حروف الإذلاق." },
+      summary: { en: "The letter is heavier and slower to say. All letters except the 6 idhlaq letters, collected in فِرَّ مِنْ لُبّ (ف ر م ن ل ب).",
+                 ar: "ثقل الحرف وعدم سرعة النطق به، وحروفه ما عدا حروف الإذلاق الستة المجموعة في «فِرَّ مِنْ لُبّ»: ف ر م ن ل ب." },
       letters: "ء ت ث ج ح خ د ذ ز س ش ص ض ط ظ ع غ ق ك ه و ي + ا ـُو ـِي (٢٥)", quizLetters: "ء ت ث ج ح خ د ذ ز س ش ص ض ط ظ ع غ ق ك ه و ي ا ـُو ـِي",
       how: { en: "Neither strong nor weak. The book notes و fits less well (it comes from the lips) but is counted here.",
              ar: "لا توصف بقوة ولا ضعف." },
