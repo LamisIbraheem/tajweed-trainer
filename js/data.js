@@ -111,11 +111,11 @@ window.TAJWEED = {
 
     { id: "idgham_g", cat: "noon", name: { en: "Idgham with Ghunnah", ar: "الإدغام بغنة" },
       trigger: { prefix: "نْ / ـٌ", letters: "ي ن م و" },
-      summary: { en: "Merge the noon into the next word's first letter, with ghunnah held for 2 harakat. Letters: ي ن م و (يَنْمُو).",
-                 ar: "إدخال النون الساكنة أو التنوين في الحرف التالي مع غنة بمقدار حركتين، وحروفه مجموعة في «يَنْمُو»." },
+      summary: { en: "Merge the noon into the next word's first letter, with ghunnah held for 2 harakat. Letters: ي ن م و (يَنْمُو). It is of two kinds: incomplete idgham (naqis) with و and ي, with a complete ghunnah; and complete idgham (kamil) with م and ن, with the ghunnah at its fullest.",
+                 ar: "إدخال النون الساكنة أو التنوين في الحرف التالي مع غنة بمقدار حركتين، وحروفه مجموعة في «يَنْمُو». وهو نوعان: إدغام ناقص مع الواو والياء بغنة كاملة، وإدغام كامل مع الميم والنون بغنة أكمل ما تكون." },
       letters: "ي ن م و",
-      how: { en: "This only happens across two words. Inside a single word (دُنْيَا، بُنْيَانٌ، صِنْوَانٌ، قِنْوَانٌ) the noon is read clearly instead (izhar mutlaq). It is called incomplete idgham (naqis) because the ghunnah remains; some scholars call it complete with ن and م, which is why the mushaf puts a shaddah on them.",
-             ar: "لا يكون إلا في كلمتين. فإن اجتمعا في كلمة واحدة وجب الإظهار المطلق كما في: دُنْيَا، بُنْيَانٌ، صِنْوَانٌ، قِنْوَانٌ. ويُسمى إدغامًا ناقصًا لبقاء الغنة، وقيل هو كامل في النون والميم ولذلك تُشدَّدان في المصحف." },
+      how: { en: "Idgham only happens across two words. If they meet within one word, the ruling is izhar mutlaq (clear), and that happens in only four words: دُنْيَا، بُنْيَانٌ، صِنْوَانٌ، قِنْوَانٌ.",
+             ar: "لا يكون الإدغام إلا في كلمتين. فإن اجتمعا في كلمة واحدة فحكمه الإظهار المطلق، وذلك في أربع كلمات فقط: دُنْيَا، بُنْيَانٌ، صِنْوَانٌ، قِنْوَانٌ." },
       examples: ["مَ{ن يَ}قُولُ", "مِ{ن نِّ}عْمَةٍ", "مِ{ن مَّ}الٍ", "مِ{ن وَ}الٍ", "خَيْ{رًا يَ}رَهُ"],
       confusable: ["ghunnah"] },
 
