@@ -2,6 +2,8 @@
 
 A small offline-friendly web app for learning and practising tajweed (riwayah Hafs 'an 'Asim).
 
+**Live site:** https://tajweed.muallim.dev (part of muallim.dev; the old lamisibraheem.github.io/tajweed-trainer address redirects here).
+
 ## Run it
 - **Easiest:** double-click `index.html` (opens in Edge/Chrome).
 - **Or** serve it locally and open http://localhost:8765:
