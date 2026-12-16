@@ -246,3 +246,44 @@ button.lchip.error { border-color: var(--bad); color: var(--bad); }
 .backquiz span { font-weight: 500; opacity: .85; font-size: .9em; }
 @media print { .backquiz { display: none; } }
 main:has(.backquiz) { padding-bottom: 5rem; }
+
+/* ---------- ayah practice ---------- */
+.surahs { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .7rem; margin: 1rem 0; }
+.surah { display: flex; align-items: center; gap: .8rem; margin: 0; }
+.surah-n { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 14%, var(--card)); color: var(--accent); font-weight: 700; font-size: .9rem; }
+.surah-names { flex: 1; display: flex; flex-direction: column; }
+.surah-names b { font-size: 1.35rem; font-weight: 700; line-height: 1.4; }
+.surah-title .ar { font-size: 1.6rem; }
+.legend-row { margin: .6rem 0 1rem; }
+.chip.legend { font-size: .85rem; padding: .3rem .7rem; }
+.chip.legend .dot { margin-inline-end: .1rem; }
+.mushaf { padding: 1.2rem 1.4rem; }
+.basmala { text-align: center; font-family: "Amiri Quran", "Amiri", var(--ar-font); font-size: 1.7rem; margin: .2rem 0 1rem; }
+.ayah { padding: .4rem 0 .6rem; border-bottom: 1px dashed var(--line); }
+.ayah:last-child { border-bottom: 0; }
+.ayah-text { font-family: "Amiri Quran", "Amiri", var(--ar-font); font-size: 1.85rem; line-height: 2.6; margin: 0; text-align: right; }
+.ayah-end { font-size: .85em; color: var(--muted); white-space: nowrap; }
+.ayah-tools { display: flex; align-items: center; gap: .5rem; justify-content: flex-end; direction: ltr; }
+.ayah .w { cursor: pointer; border-radius: 6px; }
+.ayah .w:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.ayah .w.playing, .ayah .w.loading { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.tj { color: var(--c); color: color-mix(in srgb, var(--c) var(--tc-amt), var(--tc-mix)); }
+.tj.off { color: inherit; }
+.tj.active { background: color-mix(in srgb, var(--c) 22%, transparent); border-radius: 4px; }
+.rulesheet { position: fixed; inset-inline: .8rem; bottom: .8rem; z-index: 25; max-width: 34rem; margin-inline: auto; max-height: 60vh; overflow: auto;
+  padding: 1rem 1.1rem .9rem; background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 8px 28px rgba(0,0,0,.22); }
+.rulesheet[hidden] { display: none; }
+.rulesheet p { margin: .4rem 0; }
+.sheet-head { display: flex; align-items: center; gap: .3rem; font-size: 1.05rem; padding-inline-end: 2rem; }
+.sheet-word { font-family: "Amiri Quran", "Amiri", var(--ar-font); font-size: 1.8rem; line-height: 2; }
+.sheet-x { position: absolute; top: .5rem; inset-inline-end: .6rem; border: 0; background: none; color: var(--muted); font-size: 1.1rem; cursor: pointer; }
+.rulesheet { position: fixed; }
+main:has(.rulesheet:not([hidden])) { padding-bottom: 14rem; }
+/* five menu items: keep them on one line on phones */
+@media (max-width: 520px) {
+  .top { gap: .5rem; padding-inline: .8rem; }
+  nav { gap: 0; }
+  nav a { padding: .35rem .5rem; font-size: .9rem; }
+}
+@media (max-width: 380px) { nav a { padding: .3rem .38rem; font-size: .84rem; } }

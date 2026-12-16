@@ -145,8 +145,12 @@
   // onDone runs only when the clip plays to its end (not when it is stopped), e.g. "compare" then plays your recording.
   function playClip(key, btn, onDone) {
     const clip = AUDIO.clips[key]; if (!clip) return;
+    playSpan(clip[0], clip[1], clip[2], btn, onDone);
+  }
+  // Play part of one ayah recording (file = "SSSAAA.mp3"), from startMs to endMs; used by examples and Ayah practice.
+  function playSpan(file, startMs, endMs, btn, onDone) {
     const wasThis = playing === btn; stopClip(); stopMine(); if (wasThis) return;   // second click stops it
-    const [file, startMs, endMs] = clip, src = AUDIO.base + file;
+    const src = AUDIO.base + file;
     playing = btn; btn.classList.add("loading"); btn.classList.remove("error");
     const start = Math.max(0, startMs / 1000 - 0.05), end = endMs / 1000 + 0.15;
     const go = () => {
@@ -169,7 +173,9 @@
   }
   document.addEventListener("click", e => {
     const b = e.target.closest("button[data-ex]");
-    if (b) { e.preventDefault(); playClip(b.dataset.ex, b); }
+    if (b) { e.preventDefault(); playClip(b.dataset.ex, b); return; }
+    const s = e.target.closest("button[data-file]");   // Ayah practice: a word, a rule or a whole ayah
+    if (s) { e.preventDefault(); playSpan(s.dataset.file, +s.dataset.from, +s.dataset.to, s); }
   });
   window.addEventListener("hashchange", () => { stopClip(); stopMine(); stopRec(); });
 
@@ -855,6 +861,143 @@
     app.querySelector("#doprint").onclick = () => window.print();
   }
 
+  // ---------- ayah practice: real ayahs, colour-coded ----------
+  // Text and rule labels come from quran.com's tajweed Uthmani text (js/ayahs.js, built by tools/ayah_data.pl).
+  // Each label is shown in the colour of the lesson group it belongs to; tapping it explains the rule.
+  const SURAHS = window.TAJWEED_AYAHS || [];
+  const PRACTICE_RULES = {
+    ham_wasl:            { cat: "wasl",     en: "Hamzat al-Wasl",              ar: "همزة الوصل",
+      note: { en: "Pronounced only when you start from this word; dropped when joining.", ar: "تُنطق عند البدء بالكلمة وتسقط عند الوصل." } },
+    laam_shamsiyah:      { rule: "lam_shamsiyyah" },
+    madda_normal:        { rule: "madd_tabii", en: "Natural madd (2 counts)", ar: "مد طبيعي (حركتان)" },
+    madda_obligatory:    { cat: "madd",     en: "Madd of 4 or 5 counts (muttasil or munfasil)", ar: "مد بمقدار أربع أو خمس حركات (متصل أو منفصل)",
+      note: { en: "A madd letter followed by a hamza, in the same word (muttasil) or the next word (munfasil). In Hafs via ash-Shatibiyyah both take 4 or 5 counts, the same length.", ar: "حرف مد بعده همز في الكلمة نفسها (متصل) أو في الكلمة التالية (منفصل)، ويُمدّان عند حفص من طريق الشاطبية أربعًا أو خمسًا بمقدار واحد." } },
+    madda_permissible:   { rule: "madd_arid", en: "Madd 'arid lis-sukun (2, 4 or 6)", ar: "مد عارض للسكون (٢ أو ٤ أو ٦)" },
+    madda_necessary:     { rule: "madd_lazim" },
+    qalaqah:             { cat: "qalqalah", en: "Qalqalah", ar: "القلقلة",
+      note: { en: "A qalqalah letter (ق ط ب ج د) with sukun: bounce it. Stronger when you stop on it.", ar: "حرف قلقلة (ق ط ب ج د) ساكن: يُقلقل، وتكون أقوى عند الوقف عليه." } },
+    ikhafa:              { rule: "ikhfa" },
+    ikhafa_shafawi:      { rule: "ikhfa_shafawi" },
+    idgham_shafawi:      { rule: "idgham_shafawi" },
+    iqlab:               { rule: "iqlab" },
+    idgham_ghunnah:      { rule: "idgham_g" },
+    idgham_wo_ghunnah:   { rule: "idgham_ng" },
+    idgham_mutajanisayn: { rule: "mutajanisayn" },
+    idgham_mutaqaribayn: { rule: "mutaqaribayn" },
+    ghunnah:             { rule: "ghunnah" },
+    slnt:                { silent: true, en: "Silent letter", ar: "حرف لا يُنطق",
+      note: { en: "Written in the mushaf but not pronounced.", ar: "يُكتب في المصحف ولا يُنطق." } }
+  };
+  const SILENT_COLOR = "#8a8f8c";
+  function practiceInfo(cls) {
+    const p = PRACTICE_RULES[cls] || { silent: true, en: cls, ar: cls };
+    const r = p.rule && ruleById[p.rule];
+    const catId = r ? r.cat : p.cat;
+    return {
+      name: p[state.lang] || (r ? L(r.name) : cls),
+      text: p.note ? L(p.note) : r ? L(r.summary) : "",
+      color: p.silent ? SILENT_COLOR : catById[catId].color,
+      group: p.silent ? "silent" : catId,
+      link: r ? `#/lesson/${r.cat}#${r.id}` : catId ? `#/lesson/${catId}` : null
+    };
+  }
+  const practiceHidden = new Set();   // lesson groups whose colours are switched off (for this visit)
+
+  function viewPractice() {
+    setNav("practice");
+    app.innerHTML = `
+      <h1>${t("practiceTitle")}</h1>
+      <p class="lead">${t("practiceIntro")}</p>
+      <section class="surahs">${SURAHS.map(s => `
+        <a class="card surah" href="#/practice/${s.n}">
+          <span class="surah-n">${s.n}</span>
+          <span class="surah-names"><b class="ar" lang="ar">${esc(s.ar)}</b><small class="muted">${esc(s.en)} · ${esc(s.tr)}</small></span>
+          <span class="muted small">${s.ayahs.length} ${t("ayahsWord")}</span>
+        </a>`).join("")}</section>
+      <p class="muted small">${t("practiceSource")}</p>`;
+  }
+
+  function viewSurah(n) {
+    setNav("practice");
+    const s = SURAHS.find(x => x.n === n); if (!s) return viewPractice();
+    const groups = {};   // lesson groups used in this surah, for the legend
+    const ayahHtml = s.ayahs.map(ay => {
+      const words = ay.w.map((w, wi) => {
+        const segs = w.s.map(([txt, cls, run]) => {
+          if (!cls) return esc(txt);
+          const info = practiceInfo(cls); groups[info.group] = info.color;
+          return `<span class="tj${practiceHidden.has(info.group) ? " off" : ""}" style="--c:${info.color}" data-c="${cls}" data-g="${info.group}" data-run="${ay.a}-${run}">${esc(txt)}</span>`;
+        }).join("");
+        return `<span class="w" data-a="${ay.a}" data-w="${wi}">${segs}</span>`;
+      }).join(" ");
+      const first = ay.w[0].t, lastW = ay.w[ay.w.length - 1].t;
+      return `<div class="ayah" id="ayah-${ay.a}">
+          <p class="ayah-text" lang="ar" dir="rtl">${words} <span class="ayah-end">﴿${String(ay.a).replace(/\d/g, d => AR_DIGITS[d])}﴾</span></p>
+          <div class="ayah-tools"><button class="play" type="button" data-file="${ay.f}" data-from="${first[0]}" data-to="${lastW[1]}" title="${t("playAyah")}" aria-label="${t("playAyah")}">▶</button>
+            <small class="muted" dir="ltr">${s.n}:${ay.a}</small></div>
+        </div>`;
+    }).join("");
+    const legend = Object.entries(groups).map(([g, color]) => {
+      const name = g === "silent" ? L(PRACTICE_RULES.slnt) : L(catById[g].name);
+      return `<label class="chip legend" style="--c:${color}"><input type="checkbox" data-legend="${g}" ${practiceHidden.has(g) ? "" : "checked"}> <span class="dot" style="background:${color}"></span>${esc(name)}</label>`;
+    }).join("");
+    app.innerHTML = `
+      <a class="back" href="#/practice">${t("back")}</a>
+      <h1 class="surah-title"><span class="ar" lang="ar">سورة ${esc(s.ar)}</span> <small class="muted">${esc(s.en)}</small></h1>
+      <p class="muted small">${t("practiceTapHint")}</p>
+      <div class="chips legend-row">${legend}</div>
+      <div class="card mushaf">
+        ${n !== 1 && n !== 9 ? `<p class="basmala ar" lang="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</p>` : ""}
+        ${ayahHtml}
+      </div>
+      <p class="muted small">${t("practiceSource")}</p>
+      <div class="rulesheet" id="rulesheet" hidden></div>`;
+
+    app.querySelectorAll("[data-legend]").forEach(cb => cb.onchange = () => {
+      const g = cb.dataset.legend;
+      cb.checked ? practiceHidden.delete(g) : practiceHidden.add(g);
+      app.querySelectorAll(`.tj[data-g="${g}"]`).forEach(el => el.classList.toggle("off", !cb.checked));
+    });
+
+    const sheet = app.querySelector("#rulesheet");
+    const closeSheet = () => { sheet.hidden = true; app.querySelectorAll(".tj.active, .w.active").forEach(el => el.classList.remove("active")); };
+    // Tap a coloured part: explain the rule and offer to hear it. Tap any other word: hear that word.
+    app.querySelector(".mushaf").addEventListener("click", e => {
+      const tj = e.target.closest(".tj"), w = e.target.closest(".w");
+      if (!w) return;
+      const ay = s.ayahs.find(x => x.a === +w.dataset.a);
+      if (!tj || tj.classList.contains("off")) {
+        closeSheet(); w.classList.add("active");
+        const t0 = ay.w[+w.dataset.w].t;
+        playSpan(ay.f, t0[0], t0[1], w);   // the word itself shows that it's playing
+        return;
+      }
+      closeSheet();
+      const parts = [...app.querySelectorAll(`.tj[data-run="${tj.dataset.run}"]`)];
+      parts.forEach(p => p.classList.add("active"));
+      // the words this rule covers (one word, or two when it crosses into the next word)
+      const wis = [...new Set(parts.map(p => +p.closest(".w").dataset.w))].sort((a, b) => a - b);
+      const from = ay.w[wis[0]].t[0], to = ay.w[wis[wis.length - 1]].t[1];
+      const words = wis.map(i => ay.w[i].s.map(x => x[0]).join("")).join(" ");
+      const info = practiceInfo(tj.dataset.c);
+      sheet.innerHTML = `
+        <button class="sheet-x" type="button" aria-label="${t("close")}">✕</button>
+        <div class="sheet-head"><span class="dot" style="background:${info.color}"></span><b>${esc(info.name)}</b></div>
+        <p class="sheet-word ar" lang="ar" dir="rtl">${esc(words)} <button class="play" type="button" data-file="${ay.f}" data-from="${from}" data-to="${to}" title="${t("listen")}" aria-label="${t("listen")}">▶</button></p>
+        <p>${esc(info.text)}</p>
+        <div class="row">${info.link ? `<a class="btn small" href="${info.link}">${t("openLesson")}</a>` : ""}
+          <a class="report" href="${reportPracticeUrl(s, ay.a, words, info.name)}" target="_blank" rel="noopener">⚑ ${t("reportMistake")}</a></div>`;
+      sheet.hidden = false;
+      sheet.querySelector(".sheet-x").onclick = closeSheet;
+    });
+  }
+  function reportPracticeUrl(s, a, words, rule) {
+    const title = `Ayah practice: ${s.en} ${s.n}:${a}`;
+    const body = [`**Ayah:** ${s.en} (${s.ar}) ${s.n}:${a}`, `**Word(s):** ${words}`, `**Shown as:** ${rule}`,
+      `**Page:** ${location.origin}${location.pathname}#/practice/${s.n}`, "", "**What is wrong? / ما الخطأ؟**", "", ""].join("\n");
+    return `${ISSUES_URL}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  }
+
   // ---------- router ----------
   function route() {
     const h = location.hash.slice(1) || "/";
@@ -875,6 +1018,7 @@
     else if (parts[0] === "progress") viewProgress();
     else if (parts[0] === "print") viewPrint();
     else if (parts[0] === "review") startReview();
+    else if (parts[0] === "practice") parts[1] ? viewSurah(+parts[1]) : viewPractice();
     else viewHome();
     if (!focus) window.scrollTo(0, 0);
     countPage("#/" + parts.join("/"));
