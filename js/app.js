@@ -884,7 +884,8 @@
   SURAHS.forEach(s => s.ayahs.forEach(ay => ay.w.forEach(w => {
     for (let i = 1; i < w.s.length; i++) {
       const m = w.s[i][0].match(/^[\u064B-\u065F\u0670\u06D6-\u06E4\u06E7-\u06ED]+/);   // not the small و / ي (silah), which are letters
-      if (m && m[0] === w.s[i][0]) continue;   // a part that is only marks (e.g. dagger alif) keeps its own colour
+      // A part that is only a mark (the dagger alif of صِرَٰطَ) goes back with its letter too: phones don't draw a mark
+      // that is split from its letter (it was invisible on iPhone). It loses its colour, but the word reads right.
       if (m) { w.s[i - 1][0] += m[0]; w.s[i][0] = w.s[i][0].slice(m[0].length); }
     }
     w.s = w.s.filter(x => x[0]);
