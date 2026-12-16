@@ -294,3 +294,12 @@ main:has(.rulesheet:not([hidden])) { padding-bottom: 14rem; }
   :root { --k-lazim: #ff6fa0; --k-obligatory: #ff4d4d; --k-permissible: #ffa040; --k-normal: #e8c547;
           --k-ghunnah: #3ddc6b; --k-ikhfa: #a6e25a; --k-iqlab: #3fc7f5; --k-qalqalah: #6f9dff; --k-silent: #8f9894; }
 }
+/* Ayah practice: Test me */
+.testme { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: .8rem 1rem; }
+.testme p { margin: .2rem 0 0; }
+.qayah { text-align: center; }
+.qmark { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .4em; text-decoration-color: var(--accent, #1f6f5c); background: color-mix(in srgb, var(--accent, #1f6f5c) 14%, transparent); border-radius: 3px; }
+.ayah-tools .rec { display: inline-flex; gap: .3rem; }
+.qar .ayah-tools { font-size: 1rem; justify-content: center; }
+.qar .qayah { font-size: 2.3rem; }
+@media (max-width: 520px) { .qar .qayah { font-size: 1.95rem; } }

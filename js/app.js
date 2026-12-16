@@ -213,6 +213,11 @@
     mine.onended = () => { if (minePlaying === btn) stopMine(); };
     mine.play().catch(() => stopMine());
   }
+  // A key is either an example (played by playClip) or a whole ayah: "ayah|SSSAAA.mp3|fromMs|toMs".
+  function playKey(key, btn, onDone) {
+    const a = key.split("|");
+    if (a[0] === "ayah") playSpan(a[1], +a[2], +a[3], btn, onDone); else playClip(key, btn, onDone);
+  }
   function stopRec() {
     if (!rec) return;
     clearTimeout(rec.timer);
@@ -234,7 +239,7 @@
         if (rec && rec.mr === mr) rec = null;
         refreshRec(key);
       };
-      rec = { key, mr, stream, timer: setTimeout(stopRec, MAX_REC_MS) };
+      rec = { key, mr, stream, timer: setTimeout(stopRec, key.startsWith("ayah|") ? 90000 : MAX_REC_MS) };   // whole ayahs need longer
       mr.start();
       refreshRec(key);
     }).catch(() => alert(t("micDenied")));
@@ -254,7 +259,7 @@
       const unlocked = mine.play();
       if (unlocked) unlocked.then(() => { mine.pause(); mine.currentTime = 0; mine.muted = false; }, () => { mine.muted = false; });
       else mine.muted = false;
-      playClip(key, b, () => setTimeout(() => playMine(key, b), 400));
+      playKey(key, b, () => setTimeout(() => playMine(key, b), 400));
     }
   });
   const catColor = r => catById[r.cat].color;
@@ -466,6 +471,10 @@
     if (r.id === "ghunnah") { banned.add("idgham_g"); banned.add("idgham_shafawi"); }
     if (r.id === "madd_arid") banned.add("madd_tabii");
     if (r.id === "madd_tabii") banned.add("madd_arid");
+    // madd leen is a kind of madd 'arid; silah sughra and badal are 2-count madds like the natural madd
+    if (r.id === "madd_leen") banned.add("madd_arid");
+    if (r.id === "madd_arid") banned.add("madd_leen");
+    if (r.id === "madd_silah" || r.id === "madd_badal") banned.add("madd_tabii");
     // Groups that describe the same text from another angle (e.g. قُل رَّبِّ is both "lam of a verb" and
     // "mutaqaribayn") list each other in exclusiveWith, so one is never offered as a wrong answer for the other.
     const clash = x => {
@@ -523,7 +532,9 @@
 
   function viewQuestion() {
     const q = quiz.qs[quiz.i], r = ruleById[q.rule];
-    const prompt = q.type === "ex"
+    const prompt = q.type === "ayah"
+      ? `<p class="qtext">${t("qAyah")}</p><div class="qar">${ayahQuestionHtml(q)}</div>`
+      : q.type === "ex"
       ? `<p class="qtext">${t("qExample")}</p><div class="qar">${renderAr(q.ex, catColor(r), { noPlay: r.noAudio })}</div>`
       : q.type === "sound"
       ? `<p class="qtext">${esc(L(catById[r.cat].question))}</p><div class="qar">${r.mark
@@ -555,7 +566,7 @@
     app.querySelector("#endquiz").onclick = () => {
       stopAuto(false); stopClip(); stopRec();
       if (quiz.answers.length) viewResults();
-      else { const back = quiz.mode === "review" ? "#/" : "#/quiz"; quiz = null; history.replaceState(null, "", back); route(); }
+      else { const back = quiz.mode === "review" ? "#/" : quiz.mode === "ayah" ? `#/practice/${quiz.surah}` : "#/quiz"; quiz = null; history.replaceState(null, "", back); route(); }
     };
     // replay: redraw an answer that was already given (coming back from a lesson): not recorded again, no auto-continue.
     const answer = (id, replay) => {
@@ -575,7 +586,7 @@
           <div class="row"><button class="btn${autoOn ? " auto" : ""}" id="nextq" style="--auto-ms:${AUTO_NEXT_MS}ms"><span>${last ? t("finish") : t("next")}</span></button>
           <a class="btn ghost" id="openlesson" href="#/lesson/${r.cat}#${r.id}" target="_self">${t("openLesson")}</a></div>
           <p class="autohint muted small" id="autohint" aria-live="polite">${autoOn ? t("autoHint") : ""}</p>
-          <a class="report" href="${reportUrl(r, q.type === "ex" ? q.ex : q.type === "sound" ? q.letter : q.prefix + " + " + q.letter)}" target="_blank" rel="noopener">⚑ ${t("reportQuestion")}</a>
+          <a class="report" href="${reportUrl(r, q.type === "ayah" ? `${q.words} (${q.surah}:${q.a})` : q.type === "ex" ? q.ex : q.type === "sound" ? q.letter : q.prefix + " + " + q.letter)}" target="_blank" rel="noopener">⚑ ${t("reportQuestion")}</a>
         </div>`;
       const nb = app.querySelector("#nextq");
       nb.focus({ preventScroll: true });
@@ -600,7 +611,7 @@
     const prev = quiz.answers[quiz.answers.length - 1];
     if (quiz.answered && prev && prev.q === q) answer(prev.chosen, true);
     quiz.keyHandler = e => {
-      if (e.key === "p" || e.key === "P") { stopAuto(true); const pb = app.querySelector(".qar .play"); if (pb) playClip(pb.dataset.ex, pb); return; }
+      if (e.key === "p" || e.key === "P") { stopAuto(true); const pb = app.querySelector(".qar .play"); if (pb) pb.dataset.file ? playSpan(pb.dataset.file, +pb.dataset.from, +pb.dataset.to, pb) : playClip(pb.dataset.ex, pb); return; }
       // Enter / Space = Next (when Next has focus the browser already does this, so don't do it twice)
       if (quiz.answered && (e.key === "Enter" || e.key === " ") && document.activeElement !== app.querySelector("#nextq")) { e.preventDefault(); goNext(); return; }
       const n = parseInt(e.key, 10);
@@ -612,8 +623,9 @@
   function viewResults() {
     const score = quiz.answers.filter(a => a.ok).length, total = quiz.answers.length;
     const isReview = quiz.mode === "review";
+    if (quiz.mode === "ayah") history.replaceState(null, "", `#/practice/${quiz.surah}`);
     if (isReview) { finishReviewDay(); history.replaceState(null, "", "#/"); }   // so a refresh or language switch doesn't start another review
-    state.history.unshift({ date: new Date().toISOString(), score, total, cats: quiz.cats, mode: quiz.mode });
+    state.history.unshift(Object.assign({ date: new Date().toISOString(), score, total, cats: quiz.cats, mode: quiz.mode }, quiz.mode === "ayah" ? { surah: quiz.surah } : {}));
     state.history = state.history.slice(0, 50); save();
     const wrong = quiz.answers.filter(a => !a.ok);
     const next = isReview ? nextReviewDate() : null, left = isReview ? reviewItems().length : 0;
@@ -629,7 +641,8 @@
         <h2>${t("review")}</h2>
         ${wrong.length ? wrong.map(a => {
           const r = ruleById[a.q.rule];
-          const shown = a.q.type === "ex" ? renderAr(a.q.ex, catColor(r))
+          const shown = a.q.type === "ayah" ? `<span class="ar" dir="rtl">${esc(a.q.words)}</span> <small class="muted" dir="ltr">${a.q.surah}:${a.q.a}</small>`
+            : a.q.type === "ex" ? renderAr(a.q.ex, catColor(r))
             : a.q.type === "sound" ? (r.mark ? signMark(r, true) : `<span class="ar" dir="rtl">${esc(a.q.letter)}</span>`)
             : `<span class="ar" dir="rtl">${esc(a.q.prefix)} + ${esc(a.q.letter)}</span>`;
           return `<div class="review-item"><div>${shown}</div>
@@ -638,6 +651,7 @@
       </div>
       <div class="row">${isReview
         ? (left ? `<a class="btn" href="#/review">${t("reviewContinue")}</a>` : "") + `<a class="btn${left ? " ghost" : ""}" href="#/">${t("home")}</a>`
+        : quiz.mode === "ayah" ? `<a class="btn" href="#/practice/${quiz.surah}/test">${t("again")}</a><a class="btn ghost" href="#/practice/${quiz.surah}">${t("backToSurah")}</a>`
         : `<a class="btn" href="#/quiz?cats=${quiz.cats.join(",")}&mode=${quiz.mode}">${t("again")}</a>`}<a class="btn ghost" href="#/progress">${t("progress")}</a></div>`;
     quiz = null;
   }
@@ -666,7 +680,7 @@
         ${state.history.length ? `<table><tbody>${state.history.map(h => `<tr>
           <td>${new Date(h.date).toLocaleString(state.lang === "ar" ? "ar" : undefined, { dateStyle: "medium", timeStyle: "short" })}</td>
           <td><b>${h.score}/${h.total}</b></td>
-          <td class="muted">${h.mode === "review" ? t("dailyReview") : h.cats.length === categories.length ? t("allCats") : h.cats.map(id => esc(L(catById[id].name))).join("، ")}</td></tr>`).join("")}</tbody></table>`
+          <td class="muted">${h.mode === "review" ? t("dailyReview") : h.mode === "ayah" ? `${t("practice")}: ${esc(surahName(h.surah))}` : h.cats.length === categories.length ? t("allCats") : h.cats.map(id => esc(L(catById[id].name))).join("، ")}</td></tr>`).join("")}</tbody></table>`
           : `<p class="muted">${t("noHistory")}</p>`}
       </div>
       ${"caches" in window ? `<div class="card offline">
@@ -817,7 +831,7 @@
       }
       const history = (Array.isArray(d.history) ? d.history : [])
         .filter(h => isObj(h) && !isNaN(new Date(h.date)) && Array.isArray(h.cats))
-        .map(h => ({ date: h.date, score: num(h.score), total: num(h.total), cats: h.cats.filter(id => catById[id]), mode: ["weak", "review"].includes(h.mode) ? h.mode : "mixed" }))
+        .map(h => ({ date: h.date, score: num(h.score), total: num(h.total), cats: h.cats.filter(id => catById[id]), mode: ["weak", "review", "ayah"].includes(h.mode) ? h.mode : "mixed", ...(h.mode === "ayah" ? { surah: num(h.surah) } : {}) }))
         .filter(h => h.total > 0 && h.cats.length).slice(0, 50);
       // Daily review schedule and streak (absent in backups made before daily review existed).
       const isDay = x => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x);
@@ -920,7 +934,71 @@
       link: r ? `#/lesson/${r.cat}#${r.id}` : catId ? `#/lesson/${catId}` : null
     };
   }
+  const surahName = n => { const s = SURAHS.find(x => x.n === n); return s ? (state.lang === "ar" ? "سورة " + s.ar : s.en) : ""; };
   const practiceHidden = new Set();   // colour keys switched off (for this visit)
+
+  // ----- "Test me": which lesson rule a coloured part is, worked out from the ayah where quran.com's label is broader.
+  const MARKS = /[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;   // harakat, Quranic marks, tatweel
+  const HAMZA = /^[\u0621\u0623\u0625\u0624\u0626]/;
+  function practiceRuleFor(cls, ay, wis, text, run) {
+    // the first word of the part, split around the part: letters before it and after it
+    const segs = ay.w[wis[0]].s, i = segs.findIndex(x => x[2] === run);
+    const before = segs.slice(0, i).map(x => x[0]).join(""), word = segs.map(x => x[0]).join("");
+    const after = segs.slice(i + 1).map(x => x[0]).join("").replace(MARKS, "");
+    const prev = before.replace(MARKS, "").slice(-1);   // the letter just before the part
+    if (/[\u06E5\u06E6]/.test(text) && prev === "\u0647" && cls.startsWith("madda_")) return "madd_silah";   // small و / ي after the ha of the pronoun
+    if (cls === "madda_normal" && /[\u0621\u0623\u0625\u0624\u0626]/.test(prev)) return "madd_badal";   // hamza, then a madd letter (إِۦلَـٰفِهِمْ)
+    switch (cls) {
+      // kubra only when the letter ends the ayah (the reader stops on it); inside the last word it is sughra (ٱلْأَبْتَرُ)
+      case "qalaqah": return wis[wis.length - 1] === ay.w.length - 1 && !after ? "qalqalah_kubra" : "qalqalah_sughra";
+      case "madda_obligatory":
+        if (/^\u064A\u064E\u0640?\u0670/.test(word) && !before.replace(MARKS, "").slice(1)) return "madd_munfasil";   // يَـٰٓأَيُّهَا: the ya of calling is its own word
+        return HAMZA.test(after) ? "madd_muttasil" : "madd_munfasil";
+      case "madda_permissible": return /\u064E[\u0648\u064A]/.test((before.slice(-1) + text).replace(/[\u0652\u06E1]/g, "")) ? "madd_leen" : "madd_arid";   // aw / ay before the last letter = leen
+      case "ham_wasl": case "slnt": return null;   // the data doesn't say which rule; not asked
+      default: { const p = PRACTICE_RULES[cls]; return p && p.rule && ruleById[p.rule] ? p.rule : null; }
+    }
+  }
+  // Every coloured part of a surah that can be asked about: one entry per rule occurrence (a run may span two words).
+  function practiceItems(s) {
+    const items = [];
+    for (const ay of s.ayahs) {
+      const runs = {};
+      ay.w.forEach((w, wi) => w.s.forEach(([txt, cls, run]) => {
+        if (!cls) return;
+        const r = runs[run] || (runs[run] = { cls, wis: [], text: "" });
+        if (!r.wis.includes(wi)) r.wis.push(wi);
+        r.text += txt;
+      }));
+      for (const [run, r] of Object.entries(runs)) {
+        const rule = practiceRuleFor(r.cls, ay, r.wis, r.text, +run);
+        if (!rule) continue;
+        items.push({ type: "ayah", rule, surah: s.n, a: ay.a, run: +run, wis: r.wis,
+          from: ay.w[r.wis[0]].t[0], to: ay.w[r.wis[r.wis.length - 1]].t[1], file: ay.f,
+          words: r.wis.map(i => ay.w[i].s.map(x => x[0]).join("")).join(" ") });
+      }
+    }
+    return items;
+  }
+  // Pick up to n questions, spread over as many different rules as possible.
+  function startAyahTest(n) {
+    const s = SURAHS.find(x => x.n === n); if (!s) return viewPractice();
+    const byRule = {};
+    shuffle(practiceItems(s)).forEach(it => (byRule[it.rule] = byRule[it.rule] || []).push(it));
+    const picked = [], lists = shuffle(Object.values(byRule));
+    while (picked.length < 10 && lists.some(l => l.length)) lists.forEach(l => { if (l.length && picked.length < 10) picked.push(l.shift()); });
+    if (!picked.length) return viewSurah(n);
+    quiz = { cats: [...new Set(picked.map(q => ruleById[q.rule].cat))], mode: "ayah", surah: n, qs: shuffle(picked).map(withOptions), i: 0, answers: [] };
+    viewQuestion();
+  }
+  // The ayah of a test question, with the asked part underlined and no colours.
+  function ayahQuestionHtml(q) {
+    const s = SURAHS.find(x => x.n === q.surah), ay = s.ayahs.find(x => x.a === q.a);
+    const words = ay.w.map(w => w.s.map(([txt, , run]) => run === q.run ? `<span class="qmark">${esc(txt)}</span>` : esc(txt)).join("")).join(" ");
+    return `<p class="ayah-text qayah" lang="ar" dir="rtl">${words} <span class="ayah-end">﴿${String(q.a).replace(/\d/g, d => AR_DIGITS[d])}﴾</span></p>
+      <div class="ayah-tools"><button class="play" type="button" data-file="${q.file}" data-from="${q.from}" data-to="${q.to}" title="${t("listen")}" aria-label="${t("listen")}">▶</button>
+        <small class="muted">${esc(surahName(q.surah))} <span dir="ltr">${q.surah}:${q.a}</span></small></div>`;
+  }
 
   function viewPractice() {
     setNav("practice");
@@ -953,6 +1031,7 @@
       return `<div class="ayah" id="ayah-${ay.a}">
           <p class="ayah-text" lang="ar" dir="rtl">${words} <span class="ayah-end">﴿${String(ay.a).replace(/\d/g, d => AR_DIGITS[d])}﴾</span></p>
           <div class="ayah-tools"><button class="play" type="button" data-file="${ay.f}" data-from="${first[0]}" data-to="${lastW[1]}" title="${t("playAyah")}" aria-label="${t("playAyah")}">▶</button>
+            ${recControls(`ayah|${ay.f}|${first[0]}|${lastW[1]}`)}
             <small class="muted" dir="ltr">${s.n}:${ay.a}</small></div>
         </div>`;
     }).join("");
@@ -963,6 +1042,7 @@
       <a class="back" href="#/practice">${t("back")}</a>
       <h1 class="surah-title"><span class="ar" lang="ar">سورة ${esc(s.ar)}</span> <small class="muted">${esc(s.en)}</small></h1>
       <p class="muted small">${t("practiceTapHint")}</p>
+      <div class="card testme"><div><b>${t("testMeTitle")}</b><p class="muted small">${t("testMeText")}</p></div><a class="btn" href="#/practice/${s.n}/test">${t("testMe")}</a></div>
       <div class="chips legend-row">${legend}</div>
       <div class="card mushaf">
         ${n !== 1 && n !== 9 ? `<p class="basmala ar" lang="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</p>` : ""}
@@ -1036,7 +1116,7 @@
     else if (parts[0] === "progress") viewProgress();
     else if (parts[0] === "print") viewPrint();
     else if (parts[0] === "review") startReview();
-    else if (parts[0] === "practice") parts[1] ? viewSurah(+parts[1]) : viewPractice();
+    else if (parts[0] === "practice") parts[2] === "test" ? startAyahTest(+parts[1]) : parts[1] ? viewSurah(+parts[1]) : viewPractice();
     else viewHome();
     if (!focus) window.scrollTo(0, 0);
     countPage("#/" + parts.join("/"));
