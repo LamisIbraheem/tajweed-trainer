@@ -888,20 +888,39 @@
     slnt:                { silent: true, en: "Silent letter", ar: "حرف لا يُنطق",
       note: { en: "Written in the mushaf but not pronounced.", ar: "يُكتب في المصحف ولا يُنطق." } }
   };
-  const SILENT_COLOR = "#8a8f8c";
+  // Colours follow the printed colour-coded tajweed mushaf, so each kind of rule is clearly different
+  // (CSS variables --k-<key>, with separate light and dark shades). The legend uses the same keys, in this order.
+  const PRACTICE_KEYS = {
+    lazim:       { en: "Madd lazim: 6",            ar: "مد لازم: ٦ حركات" },
+    obligatory:  { en: "Madd of 4 or 5",            ar: "مد ٤ أو ٥ حركات" },
+    permissible: { en: "Madd 'arid: 2, 4 or 6",     ar: "مد عارض: ٢ أو ٤ أو ٦" },
+    normal:      { en: "Natural madd: 2",           ar: "مد طبيعي: حركتان" },
+    ghunnah:     { en: "Ghunnah / idgham with ghunnah", ar: "غنة / إدغام بغنة" },
+    ikhfa:       { en: "Ikhfa",                     ar: "إخفاء" },
+    iqlab:       { en: "Iqlab",                     ar: "إقلاب" },
+    qalqalah:    { en: "Qalqalah",                  ar: "قلقلة" },
+    silent:      { en: "Not pronounced",            ar: "لا يُنطق" }
+  };
+  const PRACTICE_KEY_OF = {
+    madda_necessary: "lazim", madda_obligatory: "obligatory", madda_permissible: "permissible", madda_normal: "normal",
+    ghunnah: "ghunnah", idgham_ghunnah: "ghunnah", idgham_shafawi: "ghunnah",
+    ikhafa: "ikhfa", ikhafa_shafawi: "ikhfa", iqlab: "iqlab", qalaqah: "qalqalah",
+    ham_wasl: "silent", laam_shamsiyah: "silent", slnt: "silent", idgham_wo_ghunnah: "silent",
+    idgham_mutajanisayn: "silent", idgham_mutaqaribayn: "silent"
+  };
   function practiceInfo(cls) {
     const p = PRACTICE_RULES[cls] || { silent: true, en: cls, ar: cls };
     const r = p.rule && ruleById[p.rule];
     const catId = r ? r.cat : p.cat;
+    const key = PRACTICE_KEY_OF[cls] || "silent";
     return {
       name: p[state.lang] || (r ? L(r.name) : cls),
       text: p.note ? L(p.note) : r ? L(r.summary) : "",
-      color: p.silent ? SILENT_COLOR : catById[catId].color,
-      group: p.silent ? "silent" : catId,
+      key, color: `var(--k-${key})`,
       link: r ? `#/lesson/${r.cat}#${r.id}` : catId ? `#/lesson/${catId}` : null
     };
   }
-  const practiceHidden = new Set();   // lesson groups whose colours are switched off (for this visit)
+  const practiceHidden = new Set();   // colour keys switched off (for this visit)
 
   function viewPractice() {
     setNav("practice");
@@ -920,13 +939,13 @@
   function viewSurah(n) {
     setNav("practice");
     const s = SURAHS.find(x => x.n === n); if (!s) return viewPractice();
-    const groups = {};   // lesson groups used in this surah, for the legend
+    const used = new Set();   // colour keys used in this surah, for the legend
     const ayahHtml = s.ayahs.map(ay => {
       const words = ay.w.map((w, wi) => {
         const segs = w.s.map(([txt, cls, run]) => {
           if (!cls) return esc(txt);
-          const info = practiceInfo(cls); groups[info.group] = info.color;
-          return `<span class="tj${practiceHidden.has(info.group) ? " off" : ""}" style="--c:${info.color}" data-c="${cls}" data-g="${info.group}" data-run="${ay.a}-${run}">${esc(txt)}</span>`;
+          const info = practiceInfo(cls); used.add(info.key);
+          return `<span class="tj${practiceHidden.has(info.key) ? " off" : ""}" style="--c:${info.color}" data-c="${cls}" data-g="${info.key}" data-run="${ay.a}-${run}">${esc(txt)}</span>`;
         }).join("");
         return `<span class="w" data-a="${ay.a}" data-w="${wi}">${segs}</span>`;
       }).join(" ");
@@ -937,10 +956,9 @@
             <small class="muted" dir="ltr">${s.n}:${ay.a}</small></div>
         </div>`;
     }).join("");
-    const legend = Object.entries(groups).map(([g, color]) => {
-      const name = g === "silent" ? L(PRACTICE_RULES.slnt) : L(catById[g].name);
-      return `<label class="chip legend" style="--c:${color}"><input type="checkbox" data-legend="${g}" ${practiceHidden.has(g) ? "" : "checked"}> <span class="dot" style="background:${color}"></span>${esc(name)}</label>`;
-    }).join("");
+    const legend = Object.keys(PRACTICE_KEYS).filter(k => used.has(k)).map(k =>
+      `<label class="chip legend" style="--c:var(--k-${k})"><input type="checkbox" data-legend="${k}" ${practiceHidden.has(k) ? "" : "checked"}> <span class="dot" style="background:var(--k-${k})"></span>${esc(L(PRACTICE_KEYS[k]))}</label>`
+    ).join("");
     app.innerHTML = `
       <a class="back" href="#/practice">${t("back")}</a>
       <h1 class="surah-title"><span class="ar" lang="ar">سورة ${esc(s.ar)}</span> <small class="muted">${esc(s.en)}</small></h1>

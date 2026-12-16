@@ -262,15 +262,15 @@ main:has(.backquiz) { padding-bottom: 5rem; }
 .basmala { text-align: center; font-family: "Amiri Quran", "Amiri", var(--ar-font); font-size: 1.7rem; margin: .2rem 0 1rem; }
 .ayah { padding: .4rem 0 .6rem; border-bottom: 1px dashed var(--line); }
 .ayah:last-child { border-bottom: 0; }
-.ayah-text { font-family: "Amiri Quran", "Amiri", var(--ar-font); font-size: 1.85rem; line-height: 2.6; margin: 0; text-align: right; }
+.ayah-text { font-family: "Amiri Quran", "Amiri", var(--ar-font); font-size: 2.15rem; line-height: 2.6; margin: 0; text-align: right; }
 .ayah-end { font-size: .85em; color: var(--muted); white-space: nowrap; }
 .ayah-tools { display: flex; align-items: center; gap: .5rem; justify-content: flex-end; direction: ltr; }
 .ayah .w { cursor: pointer; border-radius: 6px; }
 .ayah .w:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .ayah .w.playing, .ayah .w.loading { background: color-mix(in srgb, var(--accent) 18%, transparent); }
-.tj { color: var(--c); color: color-mix(in srgb, var(--c) var(--tc-amt), var(--tc-mix)); }
+.tj { color: var(--c); }
 .tj.off { color: inherit; }
-.tj.active { background: color-mix(in srgb, var(--c) 22%, transparent); border-radius: 4px; }
+.tj.active { text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 3px; text-underline-offset: .35em; }
 .rulesheet { position: fixed; inset-inline: .8rem; bottom: .8rem; z-index: 25; max-width: 34rem; margin-inline: auto; max-height: 60vh; overflow: auto;
   padding: 1rem 1.1rem .9rem; background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 8px 28px rgba(0,0,0,.22); }
 .rulesheet[hidden] { display: none; }
@@ -287,3 +287,10 @@ main:has(.rulesheet:not([hidden])) { padding-bottom: 14rem; }
   nav a { padding: .35rem .5rem; font-size: .9rem; }
 }
 @media (max-width: 380px) { nav a { padding: .3rem .38rem; font-size: .84rem; } }
+/* Ayah practice colours: the printed colour-coded tajweed mushaf convention (light theme / dark theme) */
+:root { --k-lazim: #8b0000; --k-obligatory: #e00000; --k-permissible: #e06c00; --k-normal: #a67c00;
+        --k-ghunnah: #008a2e; --k-ikhfa: #5a9e00; --k-iqlab: #0088b8; --k-qalqalah: #0047c2; --k-silent: #8a8f8c; }
+@media (prefers-color-scheme: dark) {
+  :root { --k-lazim: #ff6fa0; --k-obligatory: #ff4d4d; --k-permissible: #ffa040; --k-normal: #e8c547;
+          --k-ghunnah: #3ddc6b; --k-ikhfa: #a6e25a; --k-iqlab: #3fc7f5; --k-qalqalah: #6f9dff; --k-silent: #8f9894; }
+}
