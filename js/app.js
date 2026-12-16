@@ -879,6 +879,16 @@
   // Text and rule labels come from quran.com's tajweed Uthmani text (js/ayahs.js, built by tools/ayah_data.pl).
   // Each label is shown in the colour of the lesson group it belongs to; tapping it explains the rule.
   const SURAHS = window.TAJWEED_AYAHS || [];
+  // A mark (haraka, madd sign ٓ, Quranic sign) must stay in the same span as the letter it sits on: in جَآءَ the data
+  // puts ٓ with the hamza, and some phones (iPhone) then draw the madd sign over the hamza.
+  SURAHS.forEach(s => s.ayahs.forEach(ay => ay.w.forEach(w => {
+    for (let i = 1; i < w.s.length; i++) {
+      const m = w.s[i][0].match(/^[\u064B-\u065F\u0670\u06D6-\u06E4\u06E7-\u06ED]+/);   // not the small و / ي (silah), which are letters
+      if (m && m[0] === w.s[i][0]) continue;   // a part that is only marks (e.g. dagger alif) keeps its own colour
+      if (m) { w.s[i - 1][0] += m[0]; w.s[i][0] = w.s[i][0].slice(m[0].length); }
+    }
+    w.s = w.s.filter(x => x[0]);
+  })));
   const PRACTICE_RULES = {
     ham_wasl:            { cat: "wasl",     en: "Hamzat al-Wasl",              ar: "همزة الوصل",
       note: { en: "Pronounced only when you start from this word; dropped when joining.", ar: "تُنطق عند البدء بالكلمة وتسقط عند الوصل." } },
@@ -971,6 +981,7 @@
         r.text += txt;
       }));
       for (const [run, r] of Object.entries(runs)) {
+        if (!r.text.replace(/[\u064B-\u065F\u0670\u06D6-\u06E4\u06E7-\u06ED]/g, "")) continue;   // only a mark (the dagger alif of صِرَٰطَ): can't be underlined, not asked
         const rule = practiceRuleFor(r.cls, ay, r.wis, r.text, +run);
         if (!rule) continue;
         items.push({ type: "ayah", rule, surah: s.n, a: ay.a, run: +run, wis: r.wis,

@@ -27,6 +27,9 @@ for my $n (@SURAHS) {
     my ($s, $a) = split /:/, $v->{verse_key};
     (my $html = $v->{text_uthmani_tajweed}) =~ s/<span class=end>.*?<\/span>//g;
     $html =~ s/^\s+|\s+$//g;
+    # quran.com writes the dagger-alif madd of ٱلصِّرَٰطَ / ذَٰلِكَ as ٲ (alif with wavy hamza), which reads like a hamza:
+    # use the dagger alif of the Madani mushaf.
+    $html =~ s/\x{0672}/\x{0670}/g;
     # <tajweed class=X>…</tajweed> marks the letters of a rule. A rule can span two words (e.g. ikhfa «ن ش»
     # across the space), so read the whole ayah as runs first, then split into words at spaces. Each segment is
     # [text, rule, run]: segments of one rule that were split across words share the same run number.
