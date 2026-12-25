@@ -1,22 +1,18 @@
 <!doctype html><meta charset="utf-8"><title>Lesson page builder (opened by tools/build_lessons.pl)</title>
-<script src="../js/data.js"></script><script src="../js/audio.js"></script><script src="../js/i18n.js"></script>
+<script src="../js/data.js"></script><script src="../js/audio.js"></script><script src="../js/i18n.js"></script><script src="../js/common.js"></script>
 <pre id="out"></pre>
 <script>
 // Makes one plain HTML page per lesson and language, from the same data as the app, so search engines can list them.
 // Output: base64 of JSON {path: html}. Version (?v=) and base address come from the page's #hash.
 const [VERSION, SITE] = decodeURIComponent(location.hash.slice(1)).split("|");
 const { categories, rules, letterWords } = window.TAJWEED, AUDIO = window.TAJWEED_AUDIO, letterWord = Object.fromEntries(letterWords || []);
-// Addresses must never change once published (search engines and shared links use them).
-const SLUG = { istiadha: "istiadha-basmala", noon: "noon-sakinah-tanween", meem: "meem-sakinah", ghunnah: "ghunnah", qalqalah: "qalqalah",
-  lam: "rules-of-lam", wasl: "hamzat-al-wasl", madd: "madd", tafkheem: "tafkheem-tarqeeq", meeting: "idgham-two-letters", waqf: "waqf",
-  signs: "stop-signs", makharij: "makharij", sifat: "sifat" };
+const { SLUG, lessonPath: url, shareButton } = window.TAJWEED_SITE;
 const TXT = {
   en: { title: "tajweed rules with audio examples", index: "Tajweed lessons: all the rules with audio examples", indexDesc: "Free tajweed lessons (Hafs 'an 'Asim): noon sakinah, madd, qalqalah, makharij and more, with Quran examples recited by al-Husary.",
         app: "Open this lesson in the app", appNote: "In the app you can also record yourself, take quizzes and keep track of your progress. Free, no sign-up.", quiz: "Test yourself on this lesson", on: "On this page", all: "← All lessons", arrow: "→", desc: "With Quran examples you can listen to." },
   ar: { title: "الشرح والأمثلة الصوتية", index: "دروس التجويد: جميع الأحكام مع أمثلة صوتية", indexDesc: "دروس مجانية في أحكام التجويد برواية حفص عن عاصم: النون الساكنة والمدود والقلقلة ومخارج الحروف وغيرها، مع أمثلة قرآنية بصوت الشيخ الحصري.",
         app: "افتح هذا الدرس في التطبيق", appNote: "في التطبيق يمكنك أيضًا تسجيل تلاوتك والاختبار ومتابعة تقدّمك، مجانًا ودون تسجيل.", quiz: "اختبر نفسك في هذا الدرس", on: "في هذه الصفحة", all: "→ جميع الدروس", arrow: "←", desc: "مع أمثلة قرآنية يمكنك الاستماع إليها." } };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const url = (lang, id) => `${lang === "ar" ? "/ar" : ""}/lessons/${id ? SLUG[id] + "/" : ""}`;
 const play = (key, t, inner, cls) => { const c = AUDIO.clips[key]; return `<button class="${cls || "play"}" type="button" data-file="${c[0]}" data-from="${c[1]}" data-to="${c[2]}" title="${t("listen")}" ${inner ? `lang="ar"` : `aria-label="${t("listen")}"`}>${inner || "▶"}</button>`; };
 
 function example(text, color, t, r) {
@@ -77,8 +73,9 @@ ${body}
     <p class="sources">${t("sourcesLabel")} <a href="https://archive.org/details/20191118_20191118_1229" target="_blank" rel="noopener" lang="ar">غاية المريد في علم التجويد، عطية قابل نصر</a>.
       ${t("sourcesText")} <a href="https://tanzil.net" target="_blank" rel="noopener">${t("tanzilName")}</a>${t("sourcesAudio")}
       <a href="https://everyayah.com" target="_blank" rel="noopener">everyayah.com</a> ${t("and")} <a href="https://quran.com" target="_blank" rel="noopener">quran.com</a>.</p>
-    <p class="footer-links"><a href="https://github.com/LamisIbraheem/tajweed-trainer/issues/new" target="_blank" rel="noopener">${t("reportGeneral")}</a></p>
+    <p class="footer-links"><a href="https://github.com/LamisIbraheem/tajweed-trainer/issues/new" target="_blank" rel="noopener" data-report>${t("reportGeneral")}</a></p>
   </footer>
+  <script src="/js/common.js?v=${VERSION}"><\/script>
   <script src="/js/lesson.js?v=${VERSION}" data-base="${AUDIO.base}" data-error="${esc(t("audioError"))}"><\/script>
   <script data-goatcounter="https://tajweed-trainer.goatcounter.com/count" async src="https://gc.zgo.at/count.js"><\/script>
 </body>
@@ -87,7 +84,7 @@ ${body}
 }
 function lesson(lang, c, i) {
   const t = k => I18N[lang][k], L = o => o[lang], X = TXT[lang], rs = rules.filter(r => r.cat === c.id), next = categories[i + 1];
-  const body = `    <a class="back" href="${url(lang)}">${X.all}</a>
+  const body = `    <div class="topline"><a class="back" href="${url(lang)}">${X.all}</a>${shareButton(SITE + url(lang, c.id), L(c.name) + " | " + t("appName"), t)}</div>
     <h1 class="cc" style="--c:${c.color}">${esc(L(c.name))}</h1>
     <p class="lead">${esc(L(c.intro))}</p>
     <p class="toc"><b>${X.on}:</b> ${rs.map(r => `<a href="#${r.id}">${esc(L(r.name))}</a>`).join(" · ")}</p>

@@ -18,10 +18,14 @@
 
   const t = k => I18N[state.lang][k];
 
-  // "Report a mistake": opens a pre-filled GitHub issue on the project (needs a free GitHub account).
+  const { SITE, lessonPath, shareButton, reportForm } = window.TAJWEED_SITE;
+  // "Report a mistake": opens the report form with the place filled in, or (while there is no form, see common.js)
+  // a pre-filled GitHub issue on the project (needs a free GitHub account).
   const ISSUES_URL = "https://github.com/LamisIbraheem/tajweed-trainer/issues/new";
   function reportUrl(r, example) {
     const page = `${location.origin}${location.pathname}#/lesson/${r.cat}#${r.id}`;
+    const form = reportForm([`${r.name.en} (${r.name.ar})`, ...(example ? [example.replace(/[{}|^]/g, "")] : []), page].join("\n"));
+    if (form) return esc(form);
     const title = `Mistake in: ${r.name.en} (${r.name.ar})`;
     const body = [
       `**Rule:** ${r.name.en} / ${r.name.ar} (\`${r.id}\`)`,
@@ -372,7 +376,7 @@
     const idx = categories.indexOf(c), nextCat = categories[idx + 1];
     app.innerHTML = `
       ${quiz && quiz.away ? `<a class="backquiz" href="${esc(quiz.returnHash)}">${t("backToQuiz")} <span>(${t("question")} ${quiz.i + 1} ${t("of")} ${quiz.qs.length})</span></a>` : ""}
-      <a class="back" href="#/lessons">${t("back")}</a>
+      <div class="topline"><a class="back" href="#/lessons">${t("back")}</a>${shareButton(SITE + lessonPath(state.lang, c.id), L(c.name) + " | " + t("appName"), t)}</div>
       <h1 class="cc" style="--c:${c.color}">${esc(L(c.name))}</h1>
       <p class="lead">${esc(L(c.intro))}</p>
       ${rs.map(r => `
@@ -1055,7 +1059,7 @@
       `<label class="chip legend" style="--c:var(--k-${k})"><input type="checkbox" data-legend="${k}" ${practiceHidden.has(k) ? "" : "checked"}> <span class="dot" style="background:var(--k-${k})"></span>${esc(L(PRACTICE_KEYS[k]))}</label>`
     ).join("");
     app.innerHTML = `
-      <a class="back" href="#/practice">${t("back")}</a>
+      <div class="topline"><a class="back" href="#/practice">${t("back")}</a>${shareButton(`${SITE}/#/practice/${s.n}`, `${state.lang === "ar" ? "سورة " + s.ar : s.en} | ${t("practiceTitle")}`, t)}</div>
       <h1 class="surah-title"><span class="ar" lang="ar">سورة ${esc(s.ar)}</span> <small class="muted">${esc(s.en)}</small></h1>
       <p class="muted small">${t("practiceTapHint")}</p>
       <div class="card testme"><div><b>${t("testMeTitle")}</b><p class="muted small">${t("testMeText")}</p></div><a class="btn" href="#/practice/${s.n}/test">${t("testMe")}</a></div>
@@ -1106,6 +1110,8 @@
     });
   }
   function reportPracticeUrl(s, a, words, rule) {
+    const form = reportForm([`${s.en} (${s.ar}) ${s.n}:${a}`, words, rule, `${location.origin}${location.pathname}#/practice/${s.n}`].join("\n"));
+    if (form) return esc(form);
     const title = `Ayah practice: ${s.en} ${s.n}:${a}`;
     const body = [`**Ayah:** ${s.en} (${s.ar}) ${s.n}:${a}`, `**Word(s):** ${words}`, `**Shown as:** ${rule}`,
       `**Page:** ${location.origin}${location.pathname}#/practice/${s.n}`, "", "**What is wrong? / ما الخطأ؟**", "", ""].join("\n");

@@ -22,7 +22,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tajweed Trainer","item":"https://tajweed.muallim.dev/"},{"@type":"ListItem","position":2,"name":"Lessons","item":"https://tajweed.muallim.dev/lessons/"},{"@type":"ListItem","position":3,"name":"Qalqalah","item":"https://tajweed.muallim.dev/lessons/qalqalah/"}]}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="/css/style.css?v=20261224b">
+  <link rel="stylesheet" href="/css/style.css?v=20261224c">
 </head>
 <body>
   <header class="top">
@@ -37,7 +37,7 @@
     <a class="btn small ghost" href="/ar/lessons/qalqalah/" lang="ar" hreflang="ar">عربي</a>
   </header>
   <main>
-    <a class="back" href="/lessons/">← All lessons</a>
+    <div class="topline"><a class="back" href="/lessons/">← All lessons</a><button class="btn small ghost share" type="button" data-share="https://tajweed.muallim.dev/lessons/qalqalah/" data-title="Qalqalah | Tajweed Trainer" data-done="Link copied"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> <span>Share</span></button></div>
     <h1 class="cc" style="--c:#1565c0">Qalqalah</h1>
     <p class="lead">Qalqalah is an echoing bounce on five letters, collected in قُطْبُ جَدٍّ (ق ط ب ج د), when they carry sukun. It is strongest when stopping on one with shaddah, then when stopping on one without, then on a sakin letter while reading on.</p>
     <p class="toc"><b>On this page:</b> <a href="#qalqalah_sughra">Qalqalah Sughra (minor)</a> · <a href="#qalqalah_kubra">Qalqalah Kubra (major)</a></p>
@@ -70,9 +70,10 @@
     <p class="sources">Main reference: <a href="https://archive.org/details/20191118_20191118_1229" target="_blank" rel="noopener" lang="ar">غاية المريد في علم التجويد، عطية قابل نصر</a>.
       Quran examples checked against the text of <a href="https://tanzil.net" target="_blank" rel="noopener">tanzil.net</a>. Audio: Sheikh Mahmoud Khalil al-Husary (Hafs), via
       <a href="https://everyayah.com" target="_blank" rel="noopener">everyayah.com</a> and <a href="https://quran.com" target="_blank" rel="noopener">quran.com</a>.</p>
-    <p class="footer-links"><a href="https://github.com/LamisIbraheem/tajweed-trainer/issues/new" target="_blank" rel="noopener">Report a mistake</a></p>
+    <p class="footer-links"><a href="https://github.com/LamisIbraheem/tajweed-trainer/issues/new" target="_blank" rel="noopener" data-report>Report a mistake</a></p>
   </footer>
-  <script src="/js/lesson.js?v=20261224b" data-base="https://mirrors.quranicaudio.com/everyayah/Husary_64kbps/" data-error="The audio couldn't load. Check your internet connection."></script>
+  <script src="/js/common.js?v=20261224c"></script>
+  <script src="/js/lesson.js?v=20261224c" data-base="https://mirrors.quranicaudio.com/everyayah/Husary_64kbps/" data-error="The audio couldn't load. Check your internet connection."></script>
   <script data-goatcounter="https://tajweed-trainer.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

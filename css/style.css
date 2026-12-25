@@ -305,3 +305,6 @@ main:has(.rulesheet:not([hidden])) { padding-bottom: 14rem; }
 @media (max-width: 520px) { .qar .qayah { font-size: 1.95rem; } }
 .qsign { color: var(--muted); }
 .toc { line-height: 2; }
+.topline { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: .5rem; }
+.topline .back { margin: 0; }
+.share { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; }
