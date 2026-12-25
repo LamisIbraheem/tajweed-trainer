@@ -9,7 +9,8 @@
 
   // ---------- state ----------
   function loadState() {
-    const blank = { lang: "en", learned: {}, stats: {}, history: [], srs: {}, streak: { count: 0, last: null } };
+    // First visit: Arabic if that is the phone's main language. A saved choice always wins.
+    const blank = { lang: /^ar\b/i.test(navigator.language || "") ? "ar" : "en", learned: {}, stats: {}, history: [], srs: {}, streak: { count: 0, last: null } };
     try { return Object.assign(blank, JSON.parse(localStorage.getItem(KEY)) || {}); }
     catch (e) { return blank; }
   }

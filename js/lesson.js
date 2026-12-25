@@ -26,10 +26,10 @@
     player.onerror = () => fail(b);
     player.load();
   });
-  // Going into the app from an Arabic page for the first time: start it in Arabic (a saved choice is never changed).
+  // Going into the app from a lesson page for the first time: start it in the page's language (a saved choice is never changed).
   document.addEventListener("click", e => {
-    const a = e.target.closest('a[href^="/#"]'); if (!a || document.documentElement.lang !== "ar") return;
-    try { if (!localStorage.getItem("tajweed.v1")) localStorage.setItem("tajweed.v1", JSON.stringify({ lang: "ar" })); } catch (err) { /* private mode */ }
+    const a = e.target.closest('a[href^="/#"]'); if (!a) return;
+    try { if (!localStorage.getItem("tajweed.v1")) localStorage.setItem("tajweed.v1", JSON.stringify({ lang: document.documentElement.lang })); } catch (err) { /* private mode */ }
   });
   // Stop signs: drawn on a canvas, centred by their ink (see paintSigns in app.js).
   function paintSigns() {
