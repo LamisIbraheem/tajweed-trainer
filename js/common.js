@@ -4,8 +4,8 @@ window.TAJWEED_SITE = (function () {
   const SITE = "https://tajweed.muallim.dev";
   // Mistake-report form (a Google Form; no account needed to fill it in).
   // url: the form's address ending in /viewform; where: the "entry.…" name of the question that is filled in for the visitor.
-  // While url is empty, reports go to GitHub as before.
-  const form = { url: "", where: "" };
+  // If url is empty, reports go to GitHub instead.
+  const form = { url: "https://docs.google.com/forms/d/e/1FAIpQLSfr0XmmTKLfhFV4lAQbIYrh_DZ_IOKJ_sH9uIsWBX_m3OZgzw/viewform", where: "entry.1001621854" };
   // Address of each lesson page. Never change one once published: search engines and shared links use them.
   const SLUG = { istiadha: "istiadha-basmala", noon: "noon-sakinah-tanween", meem: "meem-sakinah", ghunnah: "ghunnah", qalqalah: "qalqalah",
     lam: "rules-of-lam", wasl: "hamzat-al-wasl", madd: "madd", tafkheem: "tafkheem-tarqeeq", meeting: "idgham-two-letters", waqf: "waqf",
