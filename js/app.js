@@ -886,10 +886,13 @@
       const m = w.s[i][0].match(/^[\u064B-\u065F\u0670\u06D6-\u06E4\u06E7-\u06ED]+/);   // not the small و / ي (silah), which are letters
       // A part that is only a mark (the dagger alif of صِرَٰطَ) goes back with its letter too: phones don't draw a mark
       // that is split from its letter (it was invisible on iPhone). It loses its colour, but the word reads right.
+      if (m && m[0] === w.s[i][0] && w.s[i][2]) (ay.partial = ay.partial || []).push(w.s[i][2]);   // this rule is no longer fully marked: not asked in Test me
       if (m) { w.s[i - 1][0] += m[0]; w.s[i][0] = w.s[i][0].slice(m[0].length); }
     }
     w.s = w.s.filter(x => x[0]);
   })));
+  // ۞ (hizb) before a word and ۩ (sajdah) after it: shown, but not part of the word
+  const withSigns = (w, html) => (w.pre ? `<span class="qsign">${w.pre}</span> ` : "") + html + (w.post ? ` <span class="qsign">${w.post}</span>` : "");
   const PRACTICE_RULES = {
     ham_wasl:            { cat: "wasl",     en: "Hamzat al-Wasl",              ar: "همزة الوصل",
       note: { en: "Pronounced only when you start from this word; dropped when joining.", ar: "تُنطق عند البدء بالكلمة وتسقط عند الوصل." } },
@@ -963,7 +966,7 @@
       // kubra only when the letter ends the ayah (the reader stops on it); inside the last word it is sughra (ٱلْأَبْتَرُ)
       case "qalaqah": return wis[wis.length - 1] === ay.w.length - 1 && !after ? "qalqalah_kubra" : "qalqalah_sughra";
       case "madda_obligatory":
-        if (/^\u064A\u064E\u0640?\u0670/.test(word) && !before.replace(MARKS, "").slice(1)) return "madd_munfasil";   // يَـٰٓأَيُّهَا: the ya of calling is its own word
+        if (/^(\u064A|\u0647)\u064E\u0640?\u0670/.test(word) && !before.replace(MARKS, "").slice(1)) return "madd_munfasil";   // يَـٰٓأَيُّهَا، هَـٰٓؤُلَآءِ: the opening يا / ها is its own word
         return HAMZA.test(after) ? "madd_muttasil" : "madd_munfasil";
       case "madda_permissible": return /\u064E[\u0648\u064A]/.test((before.slice(-1) + text).replace(/[\u0652\u06E1]/g, "")) ? "madd_leen" : "madd_arid";   // aw / ay before the last letter = leen
       case "ham_wasl": case "slnt": return null;   // the data doesn't say which rule; not asked
@@ -982,6 +985,7 @@
         r.text += txt;
       }));
       for (const [run, r] of Object.entries(runs)) {
+        if ((ay.partial || []).includes(+run)) continue;
         if (!r.text.replace(/[\u064B-\u065F\u0670\u06D6-\u06E4\u06E7-\u06ED]/g, "")) continue;   // only a mark (the dagger alif of صِرَٰطَ): can't be underlined, not asked
         const rule = practiceRuleFor(r.cls, ay, r.wis, r.text, +run);
         if (!rule) continue;
@@ -1006,7 +1010,7 @@
   // The ayah of a test question, with the asked part underlined and no colours.
   function ayahQuestionHtml(q) {
     const s = SURAHS.find(x => x.n === q.surah), ay = s.ayahs.find(x => x.a === q.a);
-    const words = ay.w.map(w => w.s.map(([txt, , run]) => run === q.run ? `<span class="qmark">${esc(txt)}</span>` : esc(txt)).join("")).join(" ");
+    const words = ay.w.map(w => withSigns(w, w.s.map(([txt, , run]) => run === q.run ? `<span class="qmark">${esc(txt)}</span>` : esc(txt)).join(""))).join(" ");
     return `<p class="ayah-text qayah" lang="ar" dir="rtl">${words} <span class="ayah-end">﴿${String(q.a).replace(/\d/g, d => AR_DIGITS[d])}﴾</span></p>
       <div class="ayah-tools"><button class="play" type="button" data-file="${q.file}" data-from="${q.from}" data-to="${q.to}" title="${t("listen")}" aria-label="${t("listen")}">▶</button>
         <small class="muted">${esc(surahName(q.surah))} <span dir="ltr">${q.surah}:${q.a}</span></small></div>`;
@@ -1037,7 +1041,7 @@
           const info = practiceInfo(cls); used.add(info.key);
           return `<span class="tj${practiceHidden.has(info.key) ? " off" : ""}" style="--c:${info.color}" data-c="${cls}" data-g="${info.key}" data-run="${ay.a}-${run}">${esc(txt)}</span>`;
         }).join("");
-        return `<span class="w" data-a="${ay.a}" data-w="${wi}">${segs}</span>`;
+        return withSigns(w, `<span class="w" data-a="${ay.a}" data-w="${wi}">${segs}</span>`);
       }).join(" ");
       const first = ay.w[0].t, lastW = ay.w[ay.w.length - 1].t;
       return `<div class="ayah" id="ayah-${ay.a}">
