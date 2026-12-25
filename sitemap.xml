@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://tajweed.muallim.dev/</loc></url>
+  <url><loc>https://tajweed.muallim.dev/lessons/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/ar/lessons/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/lessons/istiadha-basmala/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/istiadha-basmala/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/istiadha-basmala/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/ar/lessons/istiadha-basmala/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/istiadha-basmala/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/istiadha-basmala/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/lessons/noon-sakinah-tanween/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/noon-sakinah-tanween/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/noon-sakinah-tanween/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/ar/lessons/noon-sakinah-tanween/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/noon-sakinah-tanween/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/noon-sakinah-tanween/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/lessons/meem-sakinah/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/meem-sakinah/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/meem-sakinah/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/ar/lessons/meem-sakinah/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/meem-sakinah/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/meem-sakinah/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/lessons/ghunnah/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/ghunnah/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/ghunnah/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/ar/lessons/ghunnah/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/ghunnah/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/ghunnah/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/lessons/qalqalah/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/qalqalah/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/qalqalah/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/ar/lessons/qalqalah/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/qalqalah/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/qalqalah/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/lessons/rules-of-lam/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/rules-of-lam/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/rules-of-lam/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/ar/lessons/rules-of-lam/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/rules-of-lam/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/rules-of-lam/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/lessons/hamzat-al-wasl/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/hamzat-al-wasl/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/hamzat-al-wasl/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/ar/lessons/hamzat-al-wasl/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/hamzat-al-wasl/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/hamzat-al-wasl/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/lessons/madd/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/madd/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/madd/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/ar/lessons/madd/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/madd/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/madd/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/lessons/tafkheem-tarqeeq/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/tafkheem-tarqeeq/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/tafkheem-tarqeeq/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/ar/lessons/tafkheem-tarqeeq/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/tafkheem-tarqeeq/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/tafkheem-tarqeeq/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/lessons/idgham-two-letters/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/idgham-two-letters/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/idgham-two-letters/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/ar/lessons/idgham-two-letters/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/idgham-two-letters/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/idgham-two-letters/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/lessons/waqf/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/waqf/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/waqf/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/ar/lessons/waqf/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/waqf/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/waqf/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/lessons/stop-signs/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/stop-signs/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/stop-signs/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/ar/lessons/stop-signs/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/stop-signs/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/stop-signs/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/lessons/makharij/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/makharij/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/makharij/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/ar/lessons/makharij/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/makharij/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/makharij/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/lessons/sifat/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/sifat/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/sifat/"/>
+  </url>
+  <url><loc>https://tajweed.muallim.dev/ar/lessons/sifat/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tajweed.muallim.dev/lessons/sifat/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://tajweed.muallim.dev/ar/lessons/sifat/"/>
+  </url>
+</urlset>

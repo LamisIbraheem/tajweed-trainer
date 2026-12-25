@@ -37,3 +37,9 @@ No installs are needed. Fonts load from Google Fonts when online and fall back t
 - `js/audio.js`: generated audio clip map (ayah file + start/end time for each example). After adding or changing examples in `data.js`, regenerate it with `perl tools/audio_map.pl js/data.js <tanzil quran-simple JSON> js/audio.js <cache dir>` (the Quran text JSON is from https://api.alquran.cloud/v1/quran/quran-simple).
 - `index.html` loads the CSS/JS with a `?v=…` version. After changing any of them, bump that version (one value, five places) so visitors' browsers fetch the new files together instead of mixing cached and new ones.
 - `manifest.webmanifest` + `sw.js`: the installable app and offline support. Pages are network-first (updates arrive whenever the app is opened online), CSS/JS are cached by their `?v=` URL, and recitation audio is saved on the device after it is played or via "Download all audio" on the Progress page (≈45 MB). Bump `SW_VERSION` in `sw.js` only when the worker's own logic changes.
+
+## Lesson pages for search engines
+
+`lessons/` and `ar/lessons/` hold one plain page per lesson, made from the same data as the app. Don't edit them by hand.
+After changing `js/data.js`, `js/audio.js`, `js/i18n.js` or the `?v=` in `index.html`, run `perl tools/build_lessons.pl`
+from the project folder (Git Bash on Windows; needs Microsoft Edge). It also writes `sitemap.xml` and `robots.txt`.

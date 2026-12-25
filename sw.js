@@ -8,7 +8,7 @@
 //   byte ranges, which is what <audio> needs to seek to a clip.
 //
 // Bump SW_VERSION whenever this file's logic changes (site content updates don't need it).
-const SW_VERSION = "2026-11-25";
+const SW_VERSION = "2026-12-24";
 const SHELL = "tajweed-shell";
 const AUDIO = "tajweed-audio";
 const FONTS = "tajweed-fonts";
@@ -37,7 +37,7 @@ async function saveShell(res) {
   const cache = await caches.open(SHELL);
   await cache.put("./", res);
   const local = new Set(["manifest.webmanifest", "img/icon-192.png", "img/icon-512.png", "img/icon-maskable-512.png"]);
-  for (const m of html.matchAll(/(?:src|href)="([^"#:]+)"/g)) local.add(m[1]);
+  for (const m of html.matchAll(/(?:src|href)="([^"#:]+)"/g)) if (!m[1].endsWith("/")) local.add(m[1]);   // files only, not the lesson pages
   const wanted = new Set([...local].map(u => new URL(u, self.registration.scope).href));
   await Promise.all([...wanted].map(async u => {
     if (await cache.match(u)) return;
@@ -51,12 +51,23 @@ self.addEventListener("fetch", event => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (req.mode === "navigate" && url.origin === location.origin) return event.respondWith(page(event));
+  if (req.mode === "navigate" && url.origin === location.origin) return event.respondWith(isApp(url) ? page(event) : otherPage(req));
   if (url.origin === location.origin) return event.respondWith(sameOrigin(req));
   if (url.hostname === AUDIO_HOST) return event.respondWith(audio(event, url));
   if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") return event.respondWith(fonts(event));
   // Anything else (e.g. the visitor counter) goes straight to the network.
 });
+
+// Only the app itself is saved as the app shell. The lesson pages (lessons/…) are separate pages: saving one as the
+// shell would replace the app offline. Without internet they open the lessons inside the app instead.
+function isApp(url) {
+  const root = new URL("./", self.registration.scope).pathname;
+  return url.pathname === root || url.pathname === root + "index.html";
+}
+async function otherPage(req) {
+  try { return await fetch(req); }
+  catch (e) { return Response.redirect(new URL("./#/lessons", self.registration.scope).href, 302); }
+}
 
 function page(event) {
   // Keep the worker alive until the fresh page is saved, even if the saved copy answered first.

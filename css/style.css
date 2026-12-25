@@ -304,3 +304,4 @@ main:has(.rulesheet:not([hidden])) { padding-bottom: 14rem; }
 .qar .qayah { font-size: 2.3rem; }
 @media (max-width: 520px) { .qar .qayah { font-size: 1.95rem; } }
 .qsign { color: var(--muted); }
+.toc { line-height: 2; }

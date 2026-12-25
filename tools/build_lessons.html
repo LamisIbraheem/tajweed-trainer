@@ -1,0 +1,141 @@
+<!doctype html><meta charset="utf-8"><title>Lesson page builder (opened by tools/build_lessons.pl)</title>
+<script src="../js/data.js"></script><script src="../js/audio.js"></script><script src="../js/i18n.js"></script>
+<pre id="out"></pre>
+<script>
+// Makes one plain HTML page per lesson and language, from the same data as the app, so search engines can list them.
+// Output: base64 of JSON {path: html}. Version (?v=) and base address come from the page's #hash.
+const [VERSION, SITE] = decodeURIComponent(location.hash.slice(1)).split("|");
+const { categories, rules, letterWords } = window.TAJWEED, AUDIO = window.TAJWEED_AUDIO, letterWord = Object.fromEntries(letterWords || []);
+// Addresses must never change once published (search engines and shared links use them).
+const SLUG = { istiadha: "istiadha-basmala", noon: "noon-sakinah-tanween", meem: "meem-sakinah", ghunnah: "ghunnah", qalqalah: "qalqalah",
+  lam: "rules-of-lam", wasl: "hamzat-al-wasl", madd: "madd", tafkheem: "tafkheem-tarqeeq", meeting: "idgham-two-letters", waqf: "waqf",
+  signs: "stop-signs", makharij: "makharij", sifat: "sifat" };
+const TXT = {
+  en: { title: "tajweed rules with audio examples", index: "Tajweed lessons: all the rules with audio examples", indexDesc: "Free tajweed lessons (Hafs 'an 'Asim): noon sakinah, madd, qalqalah, makharij and more, with Quran examples recited by al-Husary.",
+        app: "Open this lesson in the app", appNote: "In the app you can also record yourself, take quizzes and keep track of your progress. Free, no sign-up.", quiz: "Test yourself on this lesson", on: "On this page", all: "← All lessons", arrow: "→", desc: "With Quran examples you can listen to." },
+  ar: { title: "الشرح والأمثلة الصوتية", index: "دروس التجويد: جميع الأحكام مع أمثلة صوتية", indexDesc: "دروس مجانية في أحكام التجويد برواية حفص عن عاصم: النون الساكنة والمدود والقلقلة ومخارج الحروف وغيرها، مع أمثلة قرآنية بصوت الشيخ الحصري.",
+        app: "افتح هذا الدرس في التطبيق", appNote: "في التطبيق يمكنك أيضًا تسجيل تلاوتك والاختبار ومتابعة تقدّمك، مجانًا ودون تسجيل.", quiz: "اختبر نفسك في هذا الدرس", on: "في هذه الصفحة", all: "→ جميع الدروس", arrow: "←", desc: "مع أمثلة قرآنية يمكنك الاستماع إليها." } };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const url = (lang, id) => `${lang === "ar" ? "/ar" : ""}/lessons/${id ? SLUG[id] + "/" : ""}`;
+const play = (key, t, inner, cls) => { const c = AUDIO.clips[key]; return `<button class="${cls || "play"}" type="button" data-file="${c[0]}" data-from="${c[1]}" data-to="${c[2]}" title="${t("listen")}" ${inner ? `lang="ar"` : `aria-label="${t("listen")}"`}>${inner || "▶"}</button>`; };
+
+function example(text, color, t, r) {
+  const key = text; let stop = false, start = false;
+  if (text.endsWith("|")) { stop = true; text = text.slice(0, -1); }
+  if (text.startsWith("^")) { start = true; text = text.slice(1); }
+  const clip = AUDIO.clips[key];
+  return `<div class="ex"><span class="ar" lang="ar" dir="rtl">${esc(text).replace(/\{([^}]*)\}/g, (_, m) => `<span class="hl" style="--c:${color}">${m}</span>`)}</span>`
+    + (stop ? ` <span class="stop">${t("stopBadge")}</span>` : "") + (start ? ` <span class="stop">${t("startBadge")}</span>` : "")
+    + (clip && !r.noAudio ? " " + play(key, t) : "") + (clip ? ` <small class="ref muted" dir="ltr">${clip[3]}</small>` : "") + `</div>`;
+}
+function shell(lang, id, title, desc, body, crumbs) {
+  const t = k => I18N[lang][k], here = SITE + url(lang, id), other = lang === "ar" ? "en" : "ar";
+  const ld = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: crumbs.map(([name, u], i) => ({ "@type": "ListItem", position: i + 1, name, item: SITE + u })) };
+  return `<!doctype html>
+<html lang="${lang}" dir="${lang === "ar" ? "rtl" : "ltr"}">
+<!-- Made by tools/build_lessons.pl from js/data.js: do not edit by hand. -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(desc)}">
+  <meta name="theme-color" content="#1f6f5c">
+  <link rel="icon" type="image/png" href="/img/icon.png">
+  <link rel="canonical" href="${here}">
+  <link rel="alternate" hreflang="en" href="${SITE + url("en", id)}">
+  <link rel="alternate" hreflang="ar" href="${SITE + url("ar", id)}">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Tajweed Trainer · معلّم التجويد">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(desc)}">
+  <meta property="og:url" content="${here}">
+  <meta property="og:image" content="${SITE}/img/og-image.png">
+  <meta property="og:locale" content="${lang === "ar" ? "ar_AR" : "en_US"}">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}<\/script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="/css/style.css?v=${VERSION}">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/#/"><span class="logo ar">ت</span><span>${t("appName")}</span></a>
+    <nav>
+      <a href="/#/">${t("home")}</a>
+      <a class="active" href="/#/lessons">${t("lessons")}</a>
+      <a href="/#/practice">${t("practice")}</a>
+      <a href="/#/quiz">${t("quiz")}</a>
+      <a href="/#/progress">${t("progress")}</a>
+    </nav>
+    <a class="btn small ghost" href="${url(other, id)}" lang="${other}" hreflang="${other}">${t("langBtn")}</a>
+  </header>
+  <main>
+${body}
+  </main>
+  <footer>
+    <p>${esc(t("footer"))}</p>
+    <p class="sources">${t("sourcesLabel")} <a href="https://archive.org/details/20191118_20191118_1229" target="_blank" rel="noopener" lang="ar">غاية المريد في علم التجويد، عطية قابل نصر</a>.
+      ${t("sourcesText")} <a href="https://tanzil.net" target="_blank" rel="noopener">${t("tanzilName")}</a>${t("sourcesAudio")}
+      <a href="https://everyayah.com" target="_blank" rel="noopener">everyayah.com</a> ${t("and")} <a href="https://quran.com" target="_blank" rel="noopener">quran.com</a>.</p>
+    <p class="footer-links"><a href="https://github.com/LamisIbraheem/tajweed-trainer/issues/new" target="_blank" rel="noopener">${t("reportGeneral")}</a></p>
+  </footer>
+  <script src="/js/lesson.js?v=${VERSION}" data-base="${AUDIO.base}" data-error="${esc(t("audioError"))}"><\/script>
+  <script data-goatcounter="https://tajweed-trainer.goatcounter.com/count" async src="https://gc.zgo.at/count.js"><\/script>
+</body>
+</html>
+`;
+}
+function lesson(lang, c, i) {
+  const t = k => I18N[lang][k], L = o => o[lang], X = TXT[lang], rs = rules.filter(r => r.cat === c.id), next = categories[i + 1];
+  const body = `    <a class="back" href="${url(lang)}">${X.all}</a>
+    <h1 class="cc" style="--c:${c.color}">${esc(L(c.name))}</h1>
+    <p class="lead">${esc(L(c.intro))}</p>
+    <p class="toc"><b>${X.on}:</b> ${rs.map(r => `<a href="#${r.id}">${esc(L(r.name))}</a>`).join(" · ")}</p>
+${rs.map(r => `    <article class="card rule" id="${r.id}" style="--c:${c.color}">
+      <h2>${esc(L(r.name))}${lang === "en" ? ` <span class="ar-name ar" lang="ar">${esc(r.name.ar)}</span>` : ""}</h2>
+      <p>${esc(L(r.summary))}</p>
+      <div class="kv"><span>${t("letters")}</span><span class="ar letters" lang="ar">${r.mark ? `<span class="sign-mark cc small" style="--c:${c.color}" role="img" aria-label="${esc(r.letters)}"><canvas data-mark="${r.mark}"></canvas></span> ` : ""}${esc(r.letters)}</span></div>
+      ${r.quizLetters && !r.mark ? `<div class="kv"><span>${t("hearLetters")}</span><span class="lchips">${r.quizLetters.split(" ").map(l => { const w = letterWord[l]; return w && AUDIO.clips[w] ? play(w, t, esc(l), "lchip ar") : `<span class="lchip ar" lang="ar">${esc(l)}</span>`; }).join("")}</span></div>` : ""}
+      <div class="kv"><span>${t("howTo")}</span><span class="how">${esc(L(r.how))}</span></div>
+      ${r.examples.length ? `<h3>${t("examples")}</h3>
+      <div class="examples">${r.examples.map(e => example(e, c.color, t, r)).join("")}</div>` : ""}
+    </article>`).join("\n")}
+    <div class="card">
+      <p>${X.appNote}</p>
+      <div class="row">${c.quiz !== "none" ? `<a class="btn" href="/#/quiz?cats=${c.id}">${X.quiz}</a>` : ""}<a class="btn ghost" href="/#/lesson/${c.id}">${X.app}</a></div>
+    </div>
+    ${next ? `<div class="row"><a class="btn ghost" href="${url(lang, next.id)}">${esc(L(next.name))} ${X.arrow}</a></div>` : ""}`;
+  return shell(lang, c.id, `${L(c.name)}: ${X.title} | ${t("appName")}`, `${L(c.intro)} ${X.desc}`, body, [[t("appName"), "/"], [t("lessons"), url(lang)], [L(c.name), url(lang, c.id)]]);
+}
+function index(lang) {
+  const t = k => I18N[lang][k], L = o => o[lang], X = TXT[lang];
+  const body = `    <h1>${X.index}</h1>
+    <p class="lead">${X.indexDesc}</p>
+    <section class="cats">${categories.map(c => `
+      <a class="cat card" href="${url(lang, c.id)}" style="--c:${c.color}">
+        <h2>${esc(L(c.name))}</h2>
+        <p class="muted">${esc(L(c.intro))}</p>
+      </a>`).join("")}
+    </section>
+    <div class="row"><a class="btn" href="/#/">${t("appName")} ${X.arrow}</a></div>`;
+  return shell(lang, null, `${X.index} | ${t("appName")}`, X.indexDesc, body, [[t("appName"), "/"], [t("lessons"), url(lang)]]);
+}
+// Arabic pages show Arabic digits in visible text, like the app.
+function arabicDigits(html) {
+  const doc = new DOMParser().parseFromString(html, "text/html"), w = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) if (!/^(SCRIPT|STYLE)$/.test(w.currentNode.parentElement.tagName)) w.currentNode.data = w.currentNode.data.replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]).replace(/%/g, "٪");
+  return "<!doctype html>\n" + doc.documentElement.outerHTML + "\n";
+}
+const out = {};
+for (const c of categories) if (!SLUG[c.id]) throw new Error("no address for lesson " + c.id);
+for (const lang of ["en", "ar"]) {
+  const put = (id, html) => { out[url(lang, id).slice(1) + "index.html"] = lang === "ar" ? arabicDigits(html) : html; };
+  put(null, index(lang)); categories.forEach((c, i) => put(c.id, lesson(lang, c, i)));
+}
+const alt = id => ["en", "ar"].map(l => `    <xhtml:link rel="alternate" hreflang="${l}" href="${SITE + url(l, id)}"/>`).join("\n");
+out["sitemap.xml"] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n  <url><loc>${SITE}/</loc></url>\n`
+  + [null, ...categories.map(c => c.id)].flatMap(id => ["en", "ar"].map(l => `  <url><loc>${SITE + url(l, id)}</loc>\n${alt(id)}\n  </url>`)).join("\n") + "\n</urlset>\n";
+out["robots.txt"] = `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`;
+const bytes = new TextEncoder().encode(JSON.stringify(out)); let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b));
+document.getElementById("out").textContent = "BEGIN" + btoa(bin) + "END";
+</script>
